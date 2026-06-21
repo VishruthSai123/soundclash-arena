@@ -80,7 +80,7 @@ function ProfilePage() {
         <div className="px-4 lg:px-8 max-w-5xl mx-auto -mt-16 relative">
           <div className="flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-6">
             <div className="ring-4 ring-background rounded-full">
-              <Avatar url={profile.avatar_url} fallback={profile.display_name ?? profile.username} size="xl" />
+              <Avatar url={profile.avatar_url} fallback={profile.display_name ?? profile.username ?? "?"} size="xl" />
             </div>
             <div className="flex-1 min-w-0 sm:pb-3">
               <div className="flex items-center gap-2">
