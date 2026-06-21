@@ -84,7 +84,7 @@ function ProfilePage() {
             </div>
             <div className="flex-1 min-w-0 sm:pb-3">
               <div className="flex items-center gap-2">
-                <h1 className="text-2xl md:text-3xl font-display font-bold truncate">{profile.display_name ?? profile.username}</h1>
+                <h1 className="text-2xl md:text-3xl font-display font-bold truncate">{profile.display_name ?? profile.username ?? ""}</h1>
                 {profile.verified && <BadgeCheck className="h-6 w-6 text-primary shrink-0" />}
               </div>
               <p className="text-sm text-muted-foreground">@{profile.username}</p>
@@ -108,9 +108,9 @@ function ProfilePage() {
             <Stat label="Likes" value={profile.total_likes} />
           </div>
 
-          {profile.genres?.length > 0 && (
+          {profile.genres && profile.genres.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-2">
-              {profile.genres.map((g: string) => <span key={g} className="px-3 py-1 rounded-full bg-surface text-xs text-muted-foreground">{g}</span>)}
+              {(profile.genres ?? []).map((g: string) => <span key={g} className="px-3 py-1 rounded-full bg-surface text-xs text-muted-foreground">{g}</span>)}
             </div>
           )}
 

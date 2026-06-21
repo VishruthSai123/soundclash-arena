@@ -60,7 +60,7 @@ function UploadPage() {
 
       const { error: insErr } = await supabase.from("tracks").insert({
         id: trackId, user_id: userId, title: title.trim(),
-        audio_url: audioSigned?.signedUrl, cover_url: coverSigned?.signedUrl,
+        audio_url: audioSigned?.signedUrl ?? "", cover_url: coverSigned?.signedUrl ?? null,
         duration_seconds: duration, genre: genre || null,
         description: description.trim() || null, lyrics: lyrics.trim() || null,
       });
