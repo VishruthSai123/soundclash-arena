@@ -14,16 +14,541 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      battle_votes: {
+        Row: {
+          battle_id: string
+          created_at: string
+          user_id: string
+          voted_for: string
+        }
+        Insert: {
+          battle_id: string
+          created_at?: string
+          user_id: string
+          voted_for: string
+        }
+        Update: {
+          battle_id?: string
+          created_at?: string
+          user_id?: string
+          voted_for?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "battle_votes_battle_id_fkey"
+            columns: ["battle_id"]
+            isOneToOne: false
+            referencedRelation: "battles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      battles: {
+        Row: {
+          challenger_id: string
+          challenger_track_id: string
+          created_at: string
+          ends_at: string | null
+          id: string
+          opponent_id: string
+          opponent_track_id: string | null
+          starts_at: string | null
+          status: Database["public"]["Enums"]["battle_status"]
+          title: string
+          updated_at: string
+          votes_challenger: number
+          votes_opponent: number
+          winner_id: string | null
+        }
+        Insert: {
+          challenger_id: string
+          challenger_track_id: string
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          opponent_id: string
+          opponent_track_id?: string | null
+          starts_at?: string | null
+          status?: Database["public"]["Enums"]["battle_status"]
+          title: string
+          updated_at?: string
+          votes_challenger?: number
+          votes_opponent?: number
+          winner_id?: string | null
+        }
+        Update: {
+          challenger_id?: string
+          challenger_track_id?: string
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          opponent_id?: string
+          opponent_track_id?: string | null
+          starts_at?: string | null
+          status?: Database["public"]["Enums"]["battle_status"]
+          title?: string
+          updated_at?: string
+          votes_challenger?: number
+          votes_opponent?: number
+          winner_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "battles_challenger_track_id_fkey"
+            columns: ["challenger_track_id"]
+            isOneToOne: false
+            referencedRelation: "tracks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "battles_opponent_track_id_fkey"
+            columns: ["opponent_track_id"]
+            isOneToOne: false
+            referencedRelation: "tracks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      comment_likes: {
+        Row: {
+          comment_id: string
+          user_id: string
+        }
+        Insert: {
+          comment_id: string
+          user_id: string
+        }
+        Update: {
+          comment_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comment_likes_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "comments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      comments: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          likes_count: number
+          parent_id: string | null
+          track_id: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          likes_count?: number
+          parent_id?: string | null
+          track_id: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          likes_count?: number
+          parent_id?: string | null
+          track_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comments_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_track_id_fkey"
+            columns: ["track_id"]
+            isOneToOne: false
+            referencedRelation: "tracks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      follows: {
+        Row: {
+          created_at: string
+          follower_id: string
+          following_id: string
+        }
+        Insert: {
+          created_at?: string
+          follower_id: string
+          following_id: string
+        }
+        Update: {
+          created_at?: string
+          follower_id?: string
+          following_id?: string
+        }
+        Relationships: []
+      }
+      likes: {
+        Row: {
+          created_at: string
+          track_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          track_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          track_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "likes_track_id_fkey"
+            columns: ["track_id"]
+            isOneToOne: false
+            referencedRelation: "tracks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          actor_id: string | null
+          battle_id: string | null
+          comment_id: string | null
+          created_at: string
+          id: string
+          metadata: Json | null
+          read: boolean
+          track_id: string | null
+          type: Database["public"]["Enums"]["notification_type"]
+          user_id: string
+        }
+        Insert: {
+          actor_id?: string | null
+          battle_id?: string | null
+          comment_id?: string | null
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          read?: boolean
+          track_id?: string | null
+          type: Database["public"]["Enums"]["notification_type"]
+          user_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          battle_id?: string | null
+          comment_id?: string | null
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          read?: boolean
+          track_id?: string | null
+          type?: Database["public"]["Enums"]["notification_type"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_battle_id_fkey"
+            columns: ["battle_id"]
+            isOneToOne: false
+            referencedRelation: "battles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_track_id_fkey"
+            columns: ["track_id"]
+            isOneToOne: false
+            referencedRelation: "tracks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      play_history: {
+        Row: {
+          id: string
+          played_at: string
+          track_id: string
+          user_id: string | null
+        }
+        Insert: {
+          id?: string
+          played_at?: string
+          track_id: string
+          user_id?: string | null
+        }
+        Update: {
+          id?: string
+          played_at?: string
+          track_id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "play_history_track_id_fkey"
+            columns: ["track_id"]
+            isOneToOne: false
+            referencedRelation: "tracks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          bio: string | null
+          cover_url: string | null
+          created_at: string
+          display_name: string | null
+          email: string | null
+          followers_count: number
+          following_count: number
+          genres: string[] | null
+          id: string
+          onboarding_completed: boolean
+          social_links: Json | null
+          total_likes: number
+          total_plays: number
+          updated_at: string
+          username: string | null
+          verified: boolean
+        }
+        Insert: {
+          avatar_url?: string | null
+          bio?: string | null
+          cover_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          followers_count?: number
+          following_count?: number
+          genres?: string[] | null
+          id: string
+          onboarding_completed?: boolean
+          social_links?: Json | null
+          total_likes?: number
+          total_plays?: number
+          updated_at?: string
+          username?: string | null
+          verified?: boolean
+        }
+        Update: {
+          avatar_url?: string | null
+          bio?: string | null
+          cover_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          followers_count?: number
+          following_count?: number
+          genres?: string[] | null
+          id?: string
+          onboarding_completed?: boolean
+          social_links?: Json | null
+          total_likes?: number
+          total_plays?: number
+          updated_at?: string
+          username?: string | null
+          verified?: boolean
+        }
+        Relationships: []
+      }
+      reports: {
+        Row: {
+          created_at: string
+          id: string
+          reason: string
+          reporter_id: string
+          status: string
+          target_id: string
+          target_type: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          reason: string
+          reporter_id: string
+          status?: string
+          target_id: string
+          target_type: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          reason?: string
+          reporter_id?: string
+          status?: string
+          target_id?: string
+          target_type?: string
+        }
+        Relationships: []
+      }
+      reposts: {
+        Row: {
+          created_at: string
+          track_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          track_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          track_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reposts_track_id_fkey"
+            columns: ["track_id"]
+            isOneToOne: false
+            referencedRelation: "tracks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tracks: {
+        Row: {
+          audio_url: string
+          bpm: number | null
+          comments_count: number
+          cover_url: string | null
+          created_at: string
+          description: string | null
+          duration_seconds: number | null
+          featured: boolean
+          genre: string | null
+          id: string
+          is_public: boolean
+          likes_count: number
+          lyrics: string | null
+          mood: string | null
+          plays_count: number
+          reposts_count: number
+          tags: string[] | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          audio_url: string
+          bpm?: number | null
+          comments_count?: number
+          cover_url?: string | null
+          created_at?: string
+          description?: string | null
+          duration_seconds?: number | null
+          featured?: boolean
+          genre?: string | null
+          id?: string
+          is_public?: boolean
+          likes_count?: number
+          lyrics?: string | null
+          mood?: string | null
+          plays_count?: number
+          reposts_count?: number
+          tags?: string[] | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          audio_url?: string
+          bpm?: number | null
+          comments_count?: number
+          cover_url?: string | null
+          created_at?: string
+          description?: string | null
+          duration_seconds?: number | null
+          featured?: boolean
+          genre?: string | null
+          id?: string
+          is_public?: boolean
+          likes_count?: number
+          lyrics?: string | null
+          mood?: string | null
+          plays_count?: number
+          reposts_count?: number
+          tags?: string[] | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
+      battle_status:
+        | "pending"
+        | "accepted"
+        | "rejected"
+        | "live"
+        | "ended"
+        | "cancelled"
+      notification_type:
+        | "follow"
+        | "like"
+        | "comment"
+        | "comment_reply"
+        | "repost"
+        | "battle_invite"
+        | "battle_accepted"
+        | "battle_result"
+        | "mention"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +675,27 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+      battle_status: [
+        "pending",
+        "accepted",
+        "rejected",
+        "live",
+        "ended",
+        "cancelled",
+      ],
+      notification_type: [
+        "follow",
+        "like",
+        "comment",
+        "comment_reply",
+        "repost",
+        "battle_invite",
+        "battle_accepted",
+        "battle_result",
+        "mention",
+      ],
+    },
   },
 } as const
