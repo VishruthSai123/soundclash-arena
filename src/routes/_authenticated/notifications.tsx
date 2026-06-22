@@ -48,7 +48,7 @@ function Notifications() {
         icon: Swords, 
         color: "text-primary", 
         actionLabel: "Open Battle", 
-        link: `/battles/${n.battle_id}` 
+        link: `/battle/${n.battle_id}` 
       };
     }
     if (n.type === "follow") {

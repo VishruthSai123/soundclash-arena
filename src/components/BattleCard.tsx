@@ -24,7 +24,7 @@ export function BattleCard({ battle }: { battle: BattleCardData }) {
   const opponentPct = 100 - challengerPct;
 
   return (
-    <Link to="/battles_/$id" params={{ id: battle.id }} className="card-surface p-4 md:p-6 block hover-lift group relative overflow-hidden">
+    <Link to="/battle/$id" params={{ id: battle.id }} className="card-surface p-4 md:p-6 block hover-lift group relative overflow-hidden">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
           <Badge status={battle.status} />

@@ -20,7 +20,7 @@ function NotFoundComponent() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold">404</h1>
-        <p className="mt-3 text-muted-foreground">This track doesn't exist.</p>
+        <p className="mt-3 text-muted-foreground">This page doesn't exist.</p>
         <a href="/" className="mt-6 inline-flex rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">Back home</a>
       </div>
     </div>

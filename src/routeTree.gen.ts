@@ -16,7 +16,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
 import { Route as TrackIdRouteImport } from './routes/track.$id'
-import { Route as BattlesIdRouteImport } from './routes/battles_.$id'
+import { Route as BattleIdRouteImport } from './routes/battle.$id'
 import { Route as AuthenticatedUploadRouteImport } from './routes/_authenticated/upload'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
@@ -58,9 +58,9 @@ const TrackIdRoute = TrackIdRouteImport.update({
   path: '/track/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BattlesIdRoute = BattlesIdRouteImport.update({
-  id: '/battles_/$id',
-  path: '/battles/$id',
+const BattleIdRoute = BattleIdRouteImport.update({
+  id: '/battle/$id',
+  path: '/battle/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedUploadRoute = AuthenticatedUploadRouteImport.update({
@@ -106,7 +106,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/upload': typeof AuthenticatedUploadRoute
-  '/battles/$id': typeof BattlesIdRoute
+  '/battle/$id': typeof BattleIdRoute
   '/track/$id': typeof TrackIdRoute
   '/u/$username': typeof UUsernameRoute
 }
@@ -121,7 +121,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/upload': typeof AuthenticatedUploadRoute
-  '/battles/$id': typeof BattlesIdRoute
+  '/battle/$id': typeof BattleIdRoute
   '/track/$id': typeof TrackIdRoute
   '/u/$username': typeof UUsernameRoute
 }
@@ -138,7 +138,7 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/upload': typeof AuthenticatedUploadRoute
-  '/battles_/$id': typeof BattlesIdRoute
+  '/battle/$id': typeof BattleIdRoute
   '/track/$id': typeof TrackIdRoute
   '/u/$username': typeof UUsernameRoute
 }
@@ -155,7 +155,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/settings'
     | '/upload'
-    | '/battles/$id'
+    | '/battle/$id'
     | '/track/$id'
     | '/u/$username'
   fileRoutesByTo: FileRoutesByTo
@@ -170,7 +170,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/settings'
     | '/upload'
-    | '/battles/$id'
+    | '/battle/$id'
     | '/track/$id'
     | '/u/$username'
   id:
@@ -186,7 +186,7 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding'
     | '/_authenticated/settings'
     | '/_authenticated/upload'
-    | '/battles_/$id'
+    | '/battle/$id'
     | '/track/$id'
     | '/u/$username'
   fileRoutesById: FileRoutesById
@@ -197,7 +197,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BattlesRoute: typeof BattlesRoute
   DiscoverRoute: typeof DiscoverRoute
-  BattlesIdRoute: typeof BattlesIdRoute
+  BattleIdRoute: typeof BattleIdRoute
   TrackIdRoute: typeof TrackIdRoute
   UUsernameRoute: typeof UUsernameRoute
 }
@@ -253,11 +253,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/battles_/$id': {
-      id: '/battles_/$id'
-      path: '/battles/$id'
-      fullPath: '/battles/$id'
-      preLoaderRoute: typeof BattlesIdRouteImport
+    '/battle/$id': {
+      id: '/battle/$id'
+      path: '/battle/$id'
+      fullPath: '/battle/$id'
+      preLoaderRoute: typeof BattleIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/upload': {
@@ -332,7 +332,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BattlesRoute: BattlesRoute,
   DiscoverRoute: DiscoverRoute,
-  BattlesIdRoute: BattlesIdRoute,
+  BattleIdRoute: BattleIdRoute,
   TrackIdRoute: TrackIdRoute,
   UUsernameRoute: UUsernameRoute,
 }
