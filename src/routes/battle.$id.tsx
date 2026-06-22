@@ -88,10 +88,14 @@ function BattleDetailPage() {
   const voteMutation = useMutation({
     mutationFn: async (votedFor: "challenger" | "opponent") => {
       if (!user) throw new Error("Sign in required");
+      
+      const votedForId = votedFor === "challenger" ? battle?.challenger_id : battle?.opponent_id;
+      if (!votedForId) throw new Error("Invalid vote target");
+
       const { error } = await supabase.from("battle_votes").insert({
         battle_id: id,
         user_id: user.id,
-        voted_for: votedFor
+        voted_for: votedForId
       });
       if (error) throw error;
     },
