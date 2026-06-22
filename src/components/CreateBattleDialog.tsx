@@ -63,14 +63,6 @@ export function CreateBattleDialog({ trigger, onCreated }: { trigger: React.Reac
 
       if (error) throw error;
 
-      // Notify opponent
-      await supabase.from("notifications").insert({
-        user_id: opponent.id,
-        actor_id: user.id,
-        type: "battle_invite",
-        battle_id: data.id
-      });
-
       return data;
     },
     onSuccess: (data) => {

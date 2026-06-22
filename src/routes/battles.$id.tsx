@@ -114,14 +114,6 @@ function BattleDetailPage() {
         ends_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
       }).eq("id", id);
       if (error) throw error;
-      
-      // Notify challenger
-      await supabase.from("notifications").insert({
-        user_id: battle!.challenger_id,
-        actor_id: user!.id,
-        type: "battle_accepted",
-        battle_id: id
-      });
     },
     onSuccess: () => {
       toast.success("Battle accepted! It's live now.");
@@ -139,6 +131,18 @@ function BattleDetailPage() {
     }
   });
 
+  const cancelMutation = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from("battles").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["battles"] });
+      // Redirect back to battles listing
+      window.location.href = "/battles";
+    }
+  });
+
   if (isLoading) return <AppShell><div className="p-12 text-center text-muted-foreground">Loading battle...</div></AppShell>;
   if (!battle) return <AppShell><div className="p-12 text-center">Battle not found</div></AppShell>;
 
@@ -147,6 +151,8 @@ function BattleDetailPage() {
   const opponentPct = 100 - challengerPct;
 
   const isOpponent = user?.id === battle.opponent_id;
+  const isViewerChallenger = user?.id === battle.challenger_id;
+  const isPending = battle.status === "pending";
   
   function handlePlay(side: "challenger" | "opponent") {
     const track = side === "challenger" ? battle.challenger_track : battle.opponent_track;
@@ -190,6 +196,20 @@ function BattleDetailPage() {
         </div>
 
         {/* Pending Actions for Opponent */}
+        {isPending && isViewerChallenger && (
+          <div className="card-surface p-6 text-center mt-6 max-w-sm mx-auto">
+            <h3 className="font-bold mb-2">Awaiting Opponent</h3>
+            <p className="text-sm text-muted-foreground mb-4">Waiting for {battle.opponent.display_name} to accept this challenge.</p>
+            <button
+              onClick={() => cancelMutation.mutate()}
+              disabled={cancelMutation.isPending}
+              className="w-full py-2.5 rounded-full border border-red-500/50 text-red-500 hover:bg-red-500/10 font-bold text-sm transition-colors"
+            >
+              {cancelMutation.isPending ? "Cancelling..." : "Cancel Challenge"}
+            </button>
+          </div>
+        )}
+
         {battle.status === "pending" && isOpponent && (
           <div className="mb-16 card-surface p-6 md:p-8 text-center max-w-2xl mx-auto border-primary/30 relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-1 bg-primary" />
