@@ -105,7 +105,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             { to: "/discover", icon: Compass, label: "Discover" },
             { to: "/upload", icon: Upload, label: "Upload" },
             { to: "/battles", icon: Swords, label: "Battles" },
-            { to: profile?.username ? `/u/${profile.username}` : "/auth", icon: User, label: "Me" },
+            { to: user ? (profile?.username ? `/u/${profile.username}` : pathname) : "/auth", icon: User, label: "Me" },
           ].map(({ to, icon: Icon, label }) => {
             const active = pathname === to;
             return (

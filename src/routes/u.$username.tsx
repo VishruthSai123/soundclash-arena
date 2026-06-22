@@ -4,9 +4,10 @@ import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell, Avatar } from "@/components/layout/AppShell";
 import { TrackCard, type TrackCardData } from "@/components/TrackCard";
-import { BadgeCheck, Share2, Calendar } from "lucide-react";
+import { BadgeCheck, Share2, Calendar, LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { signOut } from "@/lib/auth";
 
 export const Route = createFileRoute("/u/$username")({
   head: ({ params }) => ({
@@ -161,6 +162,9 @@ function ProfilePage() {
               <>
                 <Link to="/settings" className="px-6 py-2.5 rounded-full border border-border text-sm font-bold hover:bg-surface transition-colors">Edit Profile</Link>
                 <Link to="/dashboard" className="px-6 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-bold hover:bg-primary/90 transition-colors">Dashboard</Link>
+                <button onClick={signOut} className="p-2.5 rounded-full border border-red-500/50 text-red-500 hover:bg-red-500/10 transition-colors" title="Sign Out">
+                  <LogOut className="h-5 w-5" />
+                </button>
               </>
             ) : viewerId && (
               <button onClick={toggleFollow} className={`px-8 py-3 rounded-full text-sm font-bold tracking-wide transition-colors ${isFollowing ? "border border-muted-foreground text-foreground hover:border-foreground" : "bg-foreground text-background hover:scale-105"}`}>
