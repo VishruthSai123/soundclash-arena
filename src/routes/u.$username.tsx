@@ -119,13 +119,13 @@ function ProfilePage() {
   return (
     <AppShell>
       <div className="relative">
-        <div className="relative pt-16 pb-8 md:pt-40 md:pb-10 px-4 lg:px-8 border-b border-border/50 overflow-hidden bg-background">
+        <div className="relative pt-16 pb-8 md:pt-40 md:pb-10 px-4 lg:px-8 overflow-hidden bg-background">
           {profile.cover_url ? (
             <img src={profile.cover_url} alt="" className="absolute inset-0 w-full h-full object-cover" />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-b from-surface-elevated to-background" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 via-20% to-transparent" />
           <div className="relative z-10 max-w-5xl mx-auto flex flex-col md:flex-row md:items-end gap-6 md:gap-8">
             <div className="shrink-0 shadow-2xl rounded-full">
               <Avatar url={profile.avatar_url} fallback={profile.display_name ?? profile.username ?? "?"} size="xl" />

@@ -19,6 +19,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { unreadCount } = useNotifications();
   const loading = authLoading || (!!user && profileLoading);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isProfilePage = pathname.startsWith("/u/");
 
   return (
     <div className="min-h-screen bg-background flex">
@@ -71,16 +72,16 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <main className="flex-1 min-w-0 pb-40 lg:pb-24">
         {/* Top bar mobile */}
-        <header className="lg:hidden sticky top-0 z-50 bg-background border-b border-border">
-          <div className="flex items-center justify-between px-4 h-14">
-            <Link to="/" className="flex items-center gap-1.5">
+        <header className={`lg:hidden z-50 transition-colors ${isProfilePage ? 'fixed top-0 inset-x-0 bg-gradient-to-b from-black/60 to-transparent text-white border-transparent pointer-events-none' : 'sticky top-0 bg-background border-b border-border'}`}>
+          <div className="flex items-center justify-between px-4 h-14 pointer-events-auto">
+            <Link to="/" className="flex items-center gap-1.5 drop-shadow-md">
               <img src="/logo.png" alt="Soniq Logo" className="h-7 w-7 object-contain" />
               <span className="text-2xl font-instagram font-normal tracking-wide">Soniq</span>
             </Link>
-            <div className="flex items-center gap-2">
-              <Link to="/discover" className="p-2 rounded-full hover:bg-surface"><Search className="h-5 w-5" /></Link>
+            <div className="flex items-center gap-2 drop-shadow-md">
+              <Link to="/discover" className="p-2 rounded-full hover:bg-black/20"><Search className="h-5 w-5" /></Link>
               {user && (
-                <Link to="/notifications" className="p-2 rounded-full hover:bg-surface relative">
+                <Link to="/notifications" className="p-2 rounded-full hover:bg-black/20 relative">
                   <Bell className="h-5 w-5" />
                   {unreadCount > 0 && (
                     <div className="absolute top-1 right-1.5 h-3.5 min-w-3.5 px-1 rounded-full bg-red-500 text-[9px] font-bold text-white flex items-center justify-center border-2 border-background">
