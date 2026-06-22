@@ -33,7 +33,7 @@ function TrackPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("tracks")
-        .select("*, profiles!tracks_user_id_fkey(username,display_name,avatar_url)")
+        .select("*, profiles!tracks_user_id_fkey(username,display_name,avatar_url,verified)")
         .eq("id", id)
         .maybeSingle();
       if (error || !data) throw new Error("Track not found");
@@ -60,12 +60,30 @@ function TrackPage() {
     queryFn: async () => {
       const { data } = await supabase
         .from("comments")
-        .select("*, profiles!comments_user_id_fkey(username,display_name,avatar_url)")
+        .select("*, profiles!comments_user_id_fkey(username,display_name,avatar_url,verified)")
         .eq("track_id", id)
         .order("created_at", { ascending: false });
       return data ?? [];
     },
   });
+
+  // Realtime subscription for comments
+  useEffect(() => {
+    if (!id) return;
+    const channel = supabase.channel(`track-${id}-comments`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "comments", filter: `track_id=eq.${id}` },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["track-comments", id] });
+        }
+      )
+      .subscribe();
+      
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [id, queryClient]);
 
   // Fetch related
   const { data: related } = useQuery({
@@ -74,7 +92,7 @@ function TrackPage() {
     queryFn: async () => {
       const { data } = await supabase
         .from("tracks")
-        .select("id,title,cover_url,plays_count,likes_count,duration_seconds,profiles!tracks_user_id_fkey(username,display_name,avatar_url)")
+        .select("id,title,cover_url,plays_count,likes_count,duration_seconds,profiles!tracks_user_id_fkey(username,display_name,avatar_url,verified)")
         .eq("genre", track!.genre)
         .neq("id", id)
         .eq("is_public", true)

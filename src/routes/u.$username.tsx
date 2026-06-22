@@ -1,6 +1,6 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { createFileRoute, notFound, Link } from "@tanstack/react-router";
+import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
+import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell, Avatar } from "@/components/layout/AppShell";
 import { TrackCard, type TrackCardData } from "@/components/TrackCard";
@@ -36,34 +36,41 @@ function ProfilePage() {
     },
   });
 
-  const { data: tracks } = useQuery({
+  const { data: tracksData, fetchNextPage: fetchNextTracks, hasNextPage: hasNextTracks, isFetchingNextPage: isFetchingNextTracks } = useInfiniteQuery({
     enabled: !!profile?.id && tab === "released",
     queryKey: ["profile-tracks", profile?.id],
-    queryFn: async () => {
+    queryFn: async ({ pageParam = 0 }) => {
       const { data } = await supabase.from("tracks").select("id,title,cover_url,plays_count,likes_count,duration_seconds")
-        .eq("user_id", profile!.id).eq("is_public", true).order("created_at", { ascending: false });
+        .eq("user_id", profile!.id).eq("is_public", true).order("created_at", { ascending: false })
+        .range(pageParam * 20, (pageParam + 1) * 20 - 1);
       return (data ?? []).map((t: any) => ({ ...t, user: { username: profile!.username, display_name: profile!.display_name, avatar_url: profile!.avatar_url } })) as TrackCardData[];
     },
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, allPages) => lastPage.length === 20 ? allPages.length : undefined
   });
 
-  const { data: popularTracks } = useQuery({
+  const { data: popularTracksData, fetchNextPage: fetchNextPopular, hasNextPage: hasNextPopular, isFetchingNextPage: isFetchingNextPopular } = useInfiniteQuery({
     enabled: !!profile?.id && tab === "popular",
     queryKey: ["profile-popular-tracks", profile?.id],
-    queryFn: async () => {
+    queryFn: async ({ pageParam = 0 }) => {
       const { data } = await supabase.from("tracks").select("id,title,cover_url,plays_count,likes_count,duration_seconds")
-        .eq("user_id", profile!.id).eq("is_public", true).order("plays_count", { ascending: false });
+        .eq("user_id", profile!.id).eq("is_public", true).order("plays_count", { ascending: false })
+        .range(pageParam * 20, (pageParam + 1) * 20 - 1);
       return (data ?? []).map((t: any) => ({ ...t, user: { username: profile!.username, display_name: profile!.display_name, avatar_url: profile!.avatar_url } })) as TrackCardData[];
     },
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, allPages) => lastPage.length === 20 ? allPages.length : undefined
   });
 
-  const { data: reposts } = useQuery({
+  const { data: repostsData, fetchNextPage: fetchNextReposts, hasNextPage: hasNextReposts, isFetchingNextPage: isFetchingNextReposts } = useInfiniteQuery({
     enabled: !!profile?.id && tab === "reposts",
     queryKey: ["profile-reposts", profile?.id],
-    queryFn: async () => {
+    queryFn: async ({ pageParam = 0 }) => {
       const { data } = await supabase.from("reposts")
-        .select("track_id, tracks!reposts_track_id_fkey(id,title,cover_url,plays_count,likes_count,duration_seconds,profiles!tracks_user_id_fkey(username,display_name,avatar_url))")
+        .select("track_id, tracks!reposts_track_id_fkey(id,title,cover_url,plays_count,likes_count,duration_seconds,profiles!tracks_user_id_fkey(username,display_name,avatar_url,verified))")
         .eq("user_id", profile!.id)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .range(pageParam * 20, (pageParam + 1) * 20 - 1);
       
       return (data ?? []).map((r: any) => {
         const t = r.tracks;
@@ -74,6 +81,8 @@ function ProfilePage() {
         } as TrackCardData;
       }).filter(Boolean) as TrackCardData[];
     },
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, allPages) => lastPage.length === 20 ? allPages.length : undefined
   });
 
   useEffect(() => {
@@ -103,11 +112,21 @@ function ProfilePage() {
 
   const isSelf = viewerId === profile.id;
 
+  const tracks = tracksData?.pages.flat() ?? [];
+  const popularTracks = popularTracksData?.pages.flat() ?? [];
+  const reposts = repostsData?.pages.flat() ?? [];
+
   return (
     <AppShell>
       <div className="relative">
-        <div className="pt-12 pb-8 md:pt-24 md:pb-10 bg-gradient-to-b from-surface-elevated to-background px-4 lg:px-8 border-b border-border/50">
-          <div className="max-w-5xl mx-auto flex flex-col md:flex-row md:items-end gap-6 md:gap-8">
+        <div className="relative pt-16 pb-8 md:pt-40 md:pb-10 px-4 lg:px-8 border-b border-border/50 overflow-hidden bg-background">
+          {profile.cover_url ? (
+            <img src={profile.cover_url} alt="" className="absolute inset-0 w-full h-full object-cover" />
+          ) : (
+            <div className="absolute inset-0 bg-gradient-to-b from-surface-elevated to-background" />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent" />
+          <div className="relative z-10 max-w-5xl mx-auto flex flex-col md:flex-row md:items-end gap-6 md:gap-8">
             <div className="shrink-0 shadow-2xl rounded-full">
               <Avatar url={profile.avatar_url} fallback={profile.display_name ?? profile.username ?? "?"} size="xl" />
             </div>
@@ -134,7 +153,12 @@ function ProfilePage() {
 
         <div className="px-4 lg:px-8 max-w-5xl mx-auto mt-6 relative">
           <div className="flex items-center gap-4 mb-8">
-            {!isSelf && viewerId && (
+            {isSelf ? (
+              <>
+                <Link to="/settings" className="px-6 py-2.5 rounded-full border border-border text-sm font-bold hover:bg-surface transition-colors">Edit Profile</Link>
+                <Link to="/dashboard" className="px-6 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-bold hover:bg-primary/90 transition-colors">Dashboard</Link>
+              </>
+            ) : viewerId && (
               <button onClick={toggleFollow} className={`px-8 py-3 rounded-full text-sm font-bold tracking-wide transition-colors ${isFollowing ? "border border-muted-foreground text-foreground hover:border-foreground" : "bg-foreground text-background hover:scale-105"}`}>
                 {isFollowing ? "Following" : "Follow"}
               </button>
@@ -157,32 +181,35 @@ function ProfilePage() {
             {tab === "released" && (
               tracks && tracks.length > 0 ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                  {tracks.map((t) => <TrackCard key={t.id} track={t} />)}
+                  {tracks.map((t) => <TrackCard key={t.id} track={t} contextTracks={tracks} />)}
                 </div>
               ) : (
                 <div className="card-surface p-12 text-center text-muted-foreground">No released tracks.</div>
               )
             )}
+            {tab === "released" && <InfiniteScrollTrigger onIntersect={() => fetchNextTracks()} hasMore={!!hasNextTracks} isLoading={isFetchingNextTracks} />}
 
             {tab === "popular" && (
               popularTracks && popularTracks.length > 0 ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                  {popularTracks.map((t) => <TrackCard key={t.id} track={t} />)}
+                  {popularTracks.map((t) => <TrackCard key={t.id} track={t} contextTracks={popularTracks} />)}
                 </div>
               ) : (
                 <div className="card-surface p-12 text-center text-muted-foreground">No tracks to show.</div>
               )
             )}
+            {tab === "popular" && <InfiniteScrollTrigger onIntersect={() => fetchNextPopular()} hasMore={!!hasNextPopular} isLoading={isFetchingNextPopular} />}
 
             {tab === "reposts" && (
               reposts && reposts.length > 0 ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                  {reposts.map((t) => <TrackCard key={t.id} track={t} />)}
+                  {reposts.map((t) => <TrackCard key={t.id} track={t} contextTracks={reposts} />)}
                 </div>
               ) : (
                 <div className="card-surface p-12 text-center text-muted-foreground">No reposts yet.</div>
               )
             )}
+            {tab === "reposts" && <InfiniteScrollTrigger onIntersect={() => fetchNextReposts()} hasMore={!!hasNextReposts} isLoading={isFetchingNextReposts} />}
 
             {tab === "about" && (
               <div className="card-surface p-6 max-w-2xl">
@@ -231,4 +258,23 @@ function TabButton({ active, onClick, label }: { active: boolean; onClick: () =>
       {label}
     </button>
   );
+}
+
+function InfiniteScrollTrigger({ onIntersect, hasMore, isLoading }: { onIntersect: () => void, hasMore: boolean, isLoading: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  
+  useEffect(() => {
+    if (!ref.current || !hasMore || isLoading) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        onIntersect();
+      }
+    }, { threshold: 0.1, rootMargin: '400px' });
+    
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [hasMore, isLoading, onIntersect]);
+
+  if (!hasMore) return null;
+  return <div ref={ref} className="h-10 w-full flex items-center justify-center mt-6">{isLoading && <div className="h-5 w-5 rounded-full border-2 border-primary border-t-transparent animate-spin" />}</div>;
 }

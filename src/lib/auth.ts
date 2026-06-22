@@ -16,6 +16,11 @@ export interface Profile {
   total_likes: number;
   verified: boolean;
   onboarding_completed: boolean;
+  is_admin?: boolean;
+  is_suspended?: boolean;
+  suspension_reason?: string | null;
+  suspended_until?: string | null;
+  copyright_strikes?: number;
 }
 
 export function useAuth() {

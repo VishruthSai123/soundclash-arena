@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, Compass, Swords, Upload, Bell, User, LogOut, Search } from "lucide-react";
+import { Home, Compass, Swords, Upload, Bell, User, LogOut, Search, BarChart3 } from "lucide-react";
 import { useAuth, useProfile, signOut } from "@/lib/auth";
 
 const NAV = [
@@ -8,6 +8,7 @@ const NAV = [
   { to: "/discover", label: "Discover", icon: Compass },
   { to: "/battles", label: "Battles", icon: Swords },
   { to: "/upload", label: "Upload", icon: Upload, authed: true },
+  { to: "/dashboard", label: "Dashboard", icon: BarChart3, authed: true },
   { to: "/notifications", label: "Notifications", icon: Bell, authed: true },
 ] as const;
 
@@ -28,7 +29,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
         </div>
         <nav className="px-3 flex-1 space-y-1">
-          {NAV.map(({ to, label, icon: Icon }) => {
+          {NAV.map(({ to, label, icon: Icon, authed }) => {
+            if (authed && !user) return null;
             const active = pathname === to || (to !== "/" && pathname.startsWith(to));
             return (
               <Link key={to} to={to} className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-colors ${active ? "bg-surface text-foreground" : "text-muted-foreground hover:text-foreground hover:bg-surface/50"}`}>

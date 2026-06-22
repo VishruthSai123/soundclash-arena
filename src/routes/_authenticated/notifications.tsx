@@ -16,7 +16,7 @@ function Notifications() {
   useEffect(() => {
     (async () => {
       const { data } = await supabase.from("notifications")
-        .select("*, actor:profiles!notifications_actor_id_fkey(username,display_name,avatar_url)")
+        .select("*, actor:profiles!notifications_actor_id_fkey(username,display_name,avatar_url,verified)")
         .order("created_at", { ascending: false }).limit(50);
       setItems(data ?? []);
       setLoading(false);

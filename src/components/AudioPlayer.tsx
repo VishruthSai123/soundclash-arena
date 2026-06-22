@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useAudioPlayer } from "./AudioPlayerContext";
-import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, X, ChevronUp } from "lucide-react";
+import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, X, ChevronUp, Shuffle, Repeat, Minimize2, Maximize2 } from "lucide-react";
 
 function formatTime(s: number): string {
   if (!s || !isFinite(s)) return "0:00";
@@ -14,8 +14,10 @@ export function AudioPlayer() {
   const {
     currentTrack, isPlaying, currentTime, duration,
     volume, togglePlay, seek, setVolume, playNext, playPrev,
+    isShuffled, repeatMode, setIsShuffled, setRepeatMode,
   } = useAudioPlayer();
   const [expanded, setExpanded] = useState(false);
+  const [minimized, setMinimized] = useState(false);
   const [muted, setMuted] = useState(false);
   const [prevVolume, setPrevVolume] = useState(0.8);
 
@@ -96,7 +98,10 @@ export function AudioPlayer() {
           </div>
 
           {/* Controls */}
-          <div className="flex items-center gap-8 mt-4">
+          <div className="flex items-center gap-6 mt-4">
+            <button onClick={() => setIsShuffled(!isShuffled)} className={`p-2 rounded-full transition-colors ${isShuffled ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}>
+              <Shuffle className="h-5 w-5" />
+            </button>
             <button onClick={playPrev} className="p-3 rounded-full hover:bg-accent text-muted-foreground hover:text-foreground transition-colors">
               <SkipBack className="h-6 w-6" />
             </button>
@@ -108,6 +113,10 @@ export function AudioPlayer() {
             </button>
             <button onClick={playNext} className="p-3 rounded-full hover:bg-accent text-muted-foreground hover:text-foreground transition-colors">
               <SkipForward className="h-6 w-6" />
+            </button>
+            <button onClick={() => setRepeatMode(repeatMode === 'off' ? 'all' : repeatMode === 'all' ? 'one' : 'off')} className={`p-2 rounded-full transition-colors relative ${repeatMode !== 'off' ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}>
+              <Repeat className="h-5 w-5" />
+              {repeatMode === 'one' && <span className="absolute -top-1 -right-1 text-[9px] font-bold bg-primary text-primary-foreground rounded-full w-3.5 h-3.5 flex items-center justify-center">1</span>}
             </button>
           </div>
 
@@ -128,6 +137,42 @@ export function AudioPlayer() {
               <div className="h-full bg-muted-foreground rounded-full" style={{ width: `${volume * 100}%` }} />
             </div>
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (minimized) {
+    return (
+      <div className="fixed bottom-20 lg:bottom-6 right-4 lg:right-8 z-50 flex items-center gap-2">
+        <div className="bg-surface-elevated rounded-full p-1.5 shadow-xl border border-border flex items-center gap-2">
+          <button
+            onClick={() => setExpanded(true)}
+            className="h-12 w-12 rounded-full overflow-hidden relative group shrink-0"
+          >
+            {currentTrack.cover_url ? (
+              <img src={currentTrack.cover_url} alt="" className="w-full h-full object-cover" />
+            ) : (
+              <div className="w-full h-full bg-muted" />
+            )}
+            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity grid place-items-center">
+              <ChevronUp className="h-5 w-5 text-white" />
+            </div>
+          </button>
+          
+          <button
+            onClick={() => togglePlay()}
+            className="h-10 w-10 rounded-full bg-primary text-primary-foreground grid place-items-center shrink-0 hover:scale-105 transition-transform"
+          >
+            {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 ml-0.5" />}
+          </button>
+          
+          <button 
+            onClick={() => setMinimized(false)}
+            className="h-10 w-10 rounded-full hover:bg-accent grid place-items-center text-muted-foreground hover:text-foreground transition-colors mr-1"
+          >
+            <Maximize2 className="h-4 w-4" />
+          </button>
         </div>
       </div>
     );
@@ -170,10 +215,16 @@ export function AudioPlayer() {
           <button onClick={playNext} className="p-2 rounded-full hover:bg-accent text-muted-foreground hover:text-foreground hidden sm:block">
             <SkipForward className="h-4 w-4" />
           </button>
+          <button 
+            onClick={(e) => { e.stopPropagation(); setMinimized(true); }}
+            className="p-2 rounded-full hover:bg-accent text-muted-foreground hover:text-foreground md:hidden"
+          >
+            <Minimize2 className="h-4 w-4" />
+          </button>
         </div>
 
         {/* Time + Volume (desktop) */}
-        <div className="hidden md:flex items-center gap-3 w-40">
+        <div className="hidden md:flex items-center gap-3 w-48 justify-end">
           <span className="text-xs text-muted-foreground tabular-nums whitespace-nowrap">
             {formatTime(currentTime)} / {formatTime(duration)}
           </span>
@@ -181,7 +232,7 @@ export function AudioPlayer() {
             {muted || volume === 0 ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
           </button>
           <div
-            className="flex-1 h-1 bg-surface-elevated rounded-full cursor-pointer"
+            className="w-20 h-1 bg-surface-elevated rounded-full cursor-pointer shrink-0"
             onClick={(e) => {
               const rect = e.currentTarget.getBoundingClientRect();
               const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
@@ -191,6 +242,12 @@ export function AudioPlayer() {
           >
             <div className="h-full bg-muted-foreground rounded-full" style={{ width: `${volume * 100}%` }} />
           </div>
+          <button 
+            onClick={() => setMinimized(true)}
+            className="p-1.5 ml-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent shrink-0 transition-colors"
+          >
+            <Minimize2 className="h-4 w-4" />
+          </button>
         </div>
       </div>
     </div>

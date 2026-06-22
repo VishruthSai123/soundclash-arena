@@ -23,8 +23,8 @@ function BattlesPage() {
       let query = supabase.from("battles")
         .select(`
           id, title, status, created_at, ends_at, winner_id, votes_challenger, votes_opponent,
-          challenger:profiles!battles_challenger_id_fkey(username,display_name,avatar_url),
-          opponent:profiles!battles_opponent_id_fkey(username,display_name,avatar_url),
+          challenger:profiles!battles_challenger_id_fkey(username,display_name,avatar_url,verified),
+          opponent:profiles!battles_opponent_id_fkey(username,display_name,avatar_url,verified),
           challenger_track:tracks!battles_challenger_track_id_fkey(title,cover_url),
           opponent_track:tracks!battles_opponent_track_id_fkey(title,cover_url)
         `)

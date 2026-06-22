@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Avatar } from "./layout/AppShell";
 import { formatDistanceToNow } from "date-fns";
+import { BadgeCheck } from "lucide-react";
 
 export interface BattleCardData {
   id: string;
@@ -9,8 +10,8 @@ export interface BattleCardData {
   created_at: string;
   ends_at: string | null;
   winner_id: string | null;
-  challenger: { username: string | null; display_name: string | null; avatar_url: string | null };
-  opponent: { username: string | null; display_name: string | null; avatar_url: string | null };
+  challenger: { username: string | null; display_name: string | null; avatar_url: string | null; verified?: boolean };
+  opponent: { username: string | null; display_name: string | null; avatar_url: string | null; verified?: boolean };
   challenger_track: { title: string; cover_url: string | null };
   opponent_track: { title: string; cover_url: string | null };
   votes_challenger: number;
@@ -43,7 +44,10 @@ export function BattleCard({ battle }: { battle: BattleCardData }) {
               </div>
             )}
           </div>
-          <p className="mt-3 font-semibold text-sm truncate w-full">{battle.challenger.display_name ?? battle.challenger.username}</p>
+          <p className="mt-3 font-semibold text-sm truncate w-full flex items-center justify-center gap-1">
+            <span className="truncate">{battle.challenger.display_name ?? battle.challenger.username}</span>
+            {battle.challenger.verified && <BadgeCheck className="h-3.5 w-3.5 text-primary shrink-0" />}
+          </p>
           <p className="text-xs text-muted-foreground truncate w-full">{battle.challenger_track?.title}</p>
         </div>
 
@@ -62,7 +66,10 @@ export function BattleCard({ battle }: { battle: BattleCardData }) {
               </div>
             )}
           </div>
-          <p className="mt-3 font-semibold text-sm truncate w-full">{battle.opponent.display_name ?? battle.opponent.username}</p>
+          <p className="mt-3 font-semibold text-sm truncate w-full flex items-center justify-center gap-1">
+            <span className="truncate">{battle.opponent.display_name ?? battle.opponent.username}</span>
+            {battle.opponent.verified && <BadgeCheck className="h-3.5 w-3.5 text-primary shrink-0" />}
+          </p>
           <p className="text-xs text-muted-foreground truncate w-full">{battle.opponent_track?.title ?? "Awaiting track"}</p>
         </div>
       </div>

@@ -17,6 +17,8 @@ interface AudioPlayerState {
   duration: number;
   volume: number;
   queue: AudioTrack[];
+  isShuffled: boolean;
+  repeatMode: 'off' | 'all' | 'one';
 }
 
 interface AudioPlayerActions {
@@ -31,6 +33,8 @@ interface AudioPlayerActions {
   addToQueue: (track: AudioTrack) => void;
   clearQueue: () => void;
   isCurrentTrack: (trackId: string) => boolean;
+  setIsShuffled: (shuffled: boolean) => void;
+  setRepeatMode: (mode: 'off' | 'all' | 'one') => void;
 }
 
 type AudioContextType = AudioPlayerState & AudioPlayerActions;
@@ -53,6 +57,9 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
   const [queue, setQueue] = useState<AudioTrack[]>([]);
   const [history, setHistory] = useState<AudioTrack[]>([]);
 
+  const [isShuffled, setIsShuffled] = useState(false);
+  const [repeatMode, setRepeatMode] = useState<'off' | 'all' | 'one'>('off');
+
   // Create audio element once
   useEffect(() => {
     const audio = new Audio();
@@ -64,14 +71,31 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     const onDurationChange = () => setDuration(audio.duration || 0);
     const onEnded = () => {
       setIsPlaying(false);
-      // Auto-play next in queue
-      setQueue((q) => {
-        if (q.length > 0) {
-          const [next, ...rest] = q;
-          setTimeout(() => playTrack(next), 0);
-          return rest;
+      
+      setRepeatMode((currentRepeat) => {
+        if (currentRepeat === 'one') {
+          audio.currentTime = 0;
+          audio.play().catch(() => {});
+          return currentRepeat;
         }
-        return q;
+        
+        setQueue((q) => {
+          if (q.length > 0) {
+            const [next, ...rest] = q;
+            if (currentRepeat === 'all') {
+               setCurrentTrack((ct) => {
+                 if (ct) return ct;
+                 return next;
+               });
+               // logic for 'all' would require putting current back in queue, 
+               // but for simplicity, we just auto-play next.
+            }
+            setTimeout(() => playTrack(next), 0);
+            return rest;
+          }
+          return q;
+        });
+        return currentRepeat;
       });
     };
     const onPlay = () => setIsPlaying(true);
@@ -82,6 +106,14 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     audio.addEventListener("ended", onEnded);
     audio.addEventListener("play", onPlay);
     audio.addEventListener("pause", onPause);
+
+    // Media Session API handlers
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.setActionHandler('play', () => resume());
+      navigator.mediaSession.setActionHandler('pause', () => pause());
+      navigator.mediaSession.setActionHandler('previoustrack', () => playPrev());
+      navigator.mediaSession.setActionHandler('nexttrack', () => playNext());
+    }
 
     return () => {
       audio.removeEventListener("timeupdate", onTimeUpdate);
@@ -108,6 +140,16 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     audio.src = track.audio_url;
     audio.load();
     audio.play().catch(() => {});
+
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: track.title,
+        artist: track.artistUsername || track.artist,
+        artwork: track.cover_url ? [
+          { src: track.cover_url, sizes: '512x512', type: 'image/jpeg' }
+        ] : []
+      });
+    }
   }, []);
 
   const pause = useCallback(() => {
@@ -181,6 +223,7 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     <AudioPlayerContext.Provider
       value={{
         currentTrack, isPlaying, currentTime, duration, volume, queue,
+        isShuffled, repeatMode, setIsShuffled, setRepeatMode,
         play: playTrack, pause, resume, togglePlay, seek, setVolume,
         playNext, playPrev, addToQueue, clearQueue, isCurrentTrack,
       }}

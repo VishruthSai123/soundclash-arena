@@ -323,6 +323,7 @@ export type Database = {
           following_count: number
           genres: string[] | null
           id: string
+          is_admin: boolean
           onboarding_completed: boolean
           social_links: Json | null
           total_likes: number
@@ -342,6 +343,7 @@ export type Database = {
           following_count?: number
           genres?: string[] | null
           id: string
+          is_admin?: boolean
           onboarding_completed?: boolean
           social_links?: Json | null
           total_likes?: number
@@ -361,6 +363,7 @@ export type Database = {
           following_count?: number
           genres?: string[] | null
           id?: string
+          is_admin?: boolean
           onboarding_completed?: boolean
           social_links?: Json | null
           total_likes?: number

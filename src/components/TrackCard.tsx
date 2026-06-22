@@ -1,6 +1,8 @@
-import { Play, Heart, MoreHorizontal } from "lucide-react";
+import { Play, Heart, MoreHorizontal, BadgeCheck } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useAudioPlayer } from "./AudioPlayerContext";
+import { supabase } from "@/integrations/supabase/client";
+import { useState } from "react";
 
 export interface TrackCardData {
   id: string;
@@ -10,17 +12,24 @@ export interface TrackCardData {
   plays_count: number;
   likes_count: number;
   duration_seconds: number | null;
-  user: { username: string | null; display_name: string | null; avatar_url: string | null };
+  user: { username: string | null; display_name: string | null; avatar_url: string | null; verified?: boolean };
 }
 
-export function TrackCard({ track }: { track: TrackCardData }) {
+export function TrackCard({ track, contextTracks }: { track: TrackCardData, contextTracks?: TrackCardData[] }) {
   const player = useAudioPlayer();
   const navigate = useNavigate();
+  const [localPlays, setLocalPlays] = useState(track.plays_count);
 
   function handlePlay(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
     if (track.audio_url) {
+      // Increment plays
+      setLocalPlays(p => p + 1);
+      supabase.auth.getUser().then(({ data }) => {
+        supabase.from("play_history").insert({ track_id: track.id, user_id: data.user?.id ?? null }).then();
+      });
+
       player.play({
         id: track.id,
         title: track.title,
@@ -30,6 +39,27 @@ export function TrackCard({ track }: { track: TrackCardData }) {
         audio_url: track.audio_url,
         duration_seconds: track.duration_seconds
       });
+
+      if (contextTracks) {
+        player.clearQueue();
+        const currentIndex = contextTracks.findIndex(t => t.id === track.id);
+        if (currentIndex !== -1) {
+          for (let i = currentIndex + 1; i < contextTracks.length; i++) {
+            const nextT = contextTracks[i];
+            if (nextT.audio_url) {
+              player.addToQueue({
+                id: nextT.id,
+                title: nextT.title,
+                artist: nextT.user.display_name ?? nextT.user.username ?? "Unknown",
+                artistUsername: nextT.user.username,
+                cover_url: nextT.cover_url,
+                audio_url: nextT.audio_url,
+                duration_seconds: nextT.duration_seconds
+              });
+            }
+          }
+        }
+      }
     } else {
       // If audio_url is missing, just go to track page where it will be fetched
       navigate({ to: "/track/$id", params: { id: track.id } });
@@ -56,13 +86,14 @@ export function TrackCard({ track }: { track: TrackCardData }) {
         {track.user.username && (
           <div 
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); navigate({ to: "/u/$username", params: { username: track.user.username! }}); }} 
-            className="text-xs text-muted-foreground hover:text-foreground truncate block"
+            className="text-xs text-muted-foreground hover:text-foreground truncate flex items-center gap-1 mt-0.5"
           >
-            {track.user.display_name ?? track.user.username}
+            <span className="truncate">{track.user.display_name ?? track.user.username}</span>
+            {track.user.verified && <BadgeCheck className="h-3.5 w-3.5 text-primary shrink-0" />}
           </div>
         )}
         <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
-          <span>{formatPlays(track.plays_count)} plays</span>
+          <span>{formatPlays(localPlays)} plays</span>
           <span className="flex items-center gap-1"><Heart className="h-3 w-3" /> {track.likes_count}</span>
         </div>
       </div>
@@ -70,14 +101,21 @@ export function TrackCard({ track }: { track: TrackCardData }) {
   );
 }
 
-export function TrackRow({ track, index }: { track: TrackCardData; index?: number }) {
+export function TrackRow({ track, index, contextTracks }: { track: TrackCardData; index?: number, contextTracks?: TrackCardData[] }) {
   const player = useAudioPlayer();
   const navigate = useNavigate();
+  const [localPlays, setLocalPlays] = useState(track.plays_count);
 
   function handlePlay(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
     if (track.audio_url) {
+      // Increment plays
+      setLocalPlays(p => p + 1);
+      supabase.auth.getUser().then(({ data }) => {
+        supabase.from("play_history").insert({ track_id: track.id, user_id: data.user?.id ?? null }).then();
+      });
+
       player.play({
         id: track.id,
         title: track.title,
@@ -87,6 +125,27 @@ export function TrackRow({ track, index }: { track: TrackCardData; index?: numbe
         audio_url: track.audio_url,
         duration_seconds: track.duration_seconds
       });
+
+      if (contextTracks) {
+        player.clearQueue();
+        const currentIndex = contextTracks.findIndex(t => t.id === track.id);
+        if (currentIndex !== -1) {
+          for (let i = currentIndex + 1; i < contextTracks.length; i++) {
+            const nextT = contextTracks[i];
+            if (nextT.audio_url) {
+              player.addToQueue({
+                id: nextT.id,
+                title: nextT.title,
+                artist: nextT.user.display_name ?? nextT.user.username ?? "Unknown",
+                artistUsername: nextT.user.username,
+                cover_url: nextT.cover_url,
+                audio_url: nextT.audio_url,
+                duration_seconds: nextT.duration_seconds
+              });
+            }
+          }
+        }
+      }
     } else {
       navigate({ to: "/track/$id", params: { id: track.id } });
     }
@@ -106,14 +165,15 @@ export function TrackRow({ track, index }: { track: TrackCardData; index?: numbe
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium truncate">{track.title}</p>
-        <p 
+        <div 
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); navigate({ to: "/u/$username", params: { username: track.user.username! }}); }}
-          className="text-xs text-muted-foreground hover:text-foreground truncate cursor-pointer w-fit"
+          className="text-xs text-muted-foreground hover:text-foreground truncate cursor-pointer w-fit flex items-center gap-1 mt-0.5"
         >
-          {track.user.display_name ?? track.user.username}
-        </p>
+          <span className="truncate">{track.user.display_name ?? track.user.username}</span>
+          {track.user.verified && <BadgeCheck className="h-3 w-3 text-primary shrink-0" />}
+        </div>
       </div>
-      <span className="text-xs text-muted-foreground hidden sm:block">{formatPlays(track.plays_count)} plays</span>
+      <span className="text-xs text-muted-foreground hidden sm:block">{formatPlays(localPlays)} plays</span>
       <span className="text-xs text-muted-foreground tabular-nums">{formatDuration(track.duration_seconds)}</span>
       <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); }} className="p-2 text-muted-foreground hover:text-foreground"><MoreHorizontal className="h-4 w-4" /></button>
     </Link>

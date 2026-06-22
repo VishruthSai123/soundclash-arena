@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { useAudioPlayer, type AudioTrack } from "@/components/AudioPlayerContext";
 import { Play, Pause, Swords, Trophy, Loader2, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 export const Route = createFileRoute("/battles/$id")({
   component: BattleDetailPage,
@@ -29,8 +29,8 @@ function BattleDetailPage() {
       const { data, error } = await supabase.from("battles")
         .select(`
           *,
-          challenger:profiles!battles_challenger_id_fkey(username,display_name,avatar_url),
-          opponent:profiles!battles_opponent_id_fkey(username,display_name,avatar_url),
+          challenger:profiles!battles_challenger_id_fkey(username,display_name,avatar_url,verified),
+          opponent:profiles!battles_opponent_id_fkey(username,display_name,avatar_url,verified),
           challenger_track:tracks!battles_challenger_track_id_fkey(id,title,cover_url,audio_url,duration_seconds),
           opponent_track:tracks!battles_opponent_track_id_fkey(id,title,cover_url,audio_url,duration_seconds)
         `)
@@ -64,6 +64,25 @@ function BattleDetailPage() {
       return data ?? [];
     }
   });
+
+  // Realtime subscription for vote counts
+  useEffect(() => {
+    if (!id) return;
+    const channel = supabase.channel(`battle-${id}`)
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "battles", filter: `id=eq.${id}` },
+        (payload) => {
+          // Invalidate battle query to trigger a re-fetch of the latest data
+          queryClient.invalidateQueries({ queryKey: ["battle", id] });
+        }
+      )
+      .subscribe();
+      
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [id, queryClient]);
 
   const voteMutation = useMutation({
     mutationFn: async (votedFor: "challenger" | "opponent") => {
