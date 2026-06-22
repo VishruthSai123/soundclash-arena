@@ -34,6 +34,7 @@ function ProfilePage() {
       if (!data) throw notFound();
       return data;
     },
+    staleTime: 1000 * 60 * 5,
   });
 
   const { data: tracksData, fetchNextPage: fetchNextTracks, hasNextPage: hasNextTracks, isFetchingNextPage: isFetchingNextTracks } = useInfiniteQuery({
@@ -46,7 +47,8 @@ function ProfilePage() {
       return (data ?? []).map((t: any) => ({ ...t, user: { username: profile!.username, display_name: profile!.display_name, avatar_url: profile!.avatar_url } })) as TrackCardData[];
     },
     initialPageParam: 0,
-    getNextPageParam: (lastPage, allPages) => lastPage.length === 20 ? allPages.length : undefined
+    getNextPageParam: (lastPage, allPages) => lastPage.length === 20 ? allPages.length : undefined,
+    staleTime: 1000 * 60 * 5,
   });
 
   const { data: popularTracksData, fetchNextPage: fetchNextPopular, hasNextPage: hasNextPopular, isFetchingNextPage: isFetchingNextPopular } = useInfiniteQuery({
@@ -59,7 +61,8 @@ function ProfilePage() {
       return (data ?? []).map((t: any) => ({ ...t, user: { username: profile!.username, display_name: profile!.display_name, avatar_url: profile!.avatar_url } })) as TrackCardData[];
     },
     initialPageParam: 0,
-    getNextPageParam: (lastPage, allPages) => lastPage.length === 20 ? allPages.length : undefined
+    getNextPageParam: (lastPage, allPages) => lastPage.length === 20 ? allPages.length : undefined,
+    staleTime: 1000 * 60 * 5,
   });
 
   const { data: repostsData, fetchNextPage: fetchNextReposts, hasNextPage: hasNextReposts, isFetchingNextPage: isFetchingNextReposts } = useInfiniteQuery({
@@ -82,7 +85,8 @@ function ProfilePage() {
       }).filter(Boolean) as TrackCardData[];
     },
     initialPageParam: 0,
-    getNextPageParam: (lastPage, allPages) => lastPage.length === 20 ? allPages.length : undefined
+    getNextPageParam: (lastPage, allPages) => lastPage.length === 20 ? allPages.length : undefined,
+    staleTime: 1000 * 60 * 5,
   });
 
   useEffect(() => {
@@ -107,8 +111,8 @@ function ProfilePage() {
     toast.success("Profile link copied");
   }
 
-  if (isLoading) return <AppShell><div className="p-8 text-muted-foreground">Loading...</div></AppShell>;
-  if (!profile) return <AppShell><div className="p-8">Not found</div></AppShell>;
+  if (isLoading) return <AppShell><div className="flex min-h-[50vh] items-center justify-center text-muted-foreground font-medium tracking-wide animate-pulse">Loading profile...</div></AppShell>;
+  if (!profile) return <AppShell><div className="flex min-h-[50vh] items-center justify-center text-muted-foreground">User not found</div></AppShell>;
 
   const isSelf = viewerId === profile.id;
 
@@ -119,13 +123,13 @@ function ProfilePage() {
   return (
     <AppShell>
       <div className="relative">
-        <div className="relative pt-16 pb-8 md:pt-40 md:pb-10 px-4 lg:px-8 overflow-hidden bg-background">
+        <div className="relative pt-24 pb-8 md:pt-40 md:pb-10 px-4 lg:px-8 overflow-hidden bg-background">
           {profile.cover_url ? (
             <img src={profile.cover_url} alt="" className="absolute inset-0 w-full h-full object-cover" />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-b from-surface-elevated to-background" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 via-20% to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
           <div className="relative z-10 max-w-5xl mx-auto flex flex-col md:flex-row md:items-end gap-6 md:gap-8">
             <div className="shrink-0 shadow-2xl rounded-full">
               <Avatar url={profile.avatar_url} fallback={profile.display_name ?? profile.username ?? "?"} size="xl" />
