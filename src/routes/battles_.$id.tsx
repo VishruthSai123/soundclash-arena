@@ -8,7 +8,8 @@ import { Play, Pause, Swords, Trophy, Loader2, ArrowRight, Share2 } from "lucide
 import { toast } from "sonner";
 import { useState, useEffect } from "react";
 
-export const Route = createFileRoute("/battles/$id")({
+export const Route = createFileRoute("/battles_/$id")({
+  head: () => ({ meta: [{ title: "Battle — SoundClash" }] }),
   component: BattleDetailPage,
 });
 

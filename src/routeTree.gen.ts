@@ -16,7 +16,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
 import { Route as TrackIdRouteImport } from './routes/track.$id'
-import { Route as BattlesIdRouteImport } from './routes/battles.$id'
+import { Route as BattlesIdRouteImport } from './routes/battles_.$id'
 import { Route as AuthenticatedUploadRouteImport } from './routes/_authenticated/upload'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
@@ -59,9 +59,9 @@ const TrackIdRoute = TrackIdRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const BattlesIdRoute = BattlesIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => BattlesRoute,
+  id: '/battles_/$id',
+  path: '/battles/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedUploadRoute = AuthenticatedUploadRouteImport.update({
   id: '/upload',
@@ -98,7 +98,7 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/battles': typeof BattlesRouteWithChildren
+  '/battles': typeof BattlesRoute
   '/discover': typeof DiscoverRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -113,7 +113,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/battles': typeof BattlesRouteWithChildren
+  '/battles': typeof BattlesRoute
   '/discover': typeof DiscoverRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -130,7 +130,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
-  '/battles': typeof BattlesRouteWithChildren
+  '/battles': typeof BattlesRoute
   '/discover': typeof DiscoverRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -138,7 +138,7 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/upload': typeof AuthenticatedUploadRoute
-  '/battles/$id': typeof BattlesIdRoute
+  '/battles_/$id': typeof BattlesIdRoute
   '/track/$id': typeof TrackIdRoute
   '/u/$username': typeof UUsernameRoute
 }
@@ -186,7 +186,7 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding'
     | '/_authenticated/settings'
     | '/_authenticated/upload'
-    | '/battles/$id'
+    | '/battles_/$id'
     | '/track/$id'
     | '/u/$username'
   fileRoutesById: FileRoutesById
@@ -195,8 +195,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
-  BattlesRoute: typeof BattlesRouteWithChildren
+  BattlesRoute: typeof BattlesRoute
   DiscoverRoute: typeof DiscoverRoute
+  BattlesIdRoute: typeof BattlesIdRoute
   TrackIdRoute: typeof TrackIdRoute
   UUsernameRoute: typeof UUsernameRoute
 }
@@ -252,12 +253,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/battles/$id': {
-      id: '/battles/$id'
-      path: '/$id'
+    '/battles_/$id': {
+      id: '/battles_/$id'
+      path: '/battles/$id'
       fullPath: '/battles/$id'
       preLoaderRoute: typeof BattlesIdRouteImport
-      parentRoute: typeof BattlesRoute
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/upload': {
       id: '/_authenticated/upload'
@@ -325,23 +326,13 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
-interface BattlesRouteChildren {
-  BattlesIdRoute: typeof BattlesIdRoute
-}
-
-const BattlesRouteChildren: BattlesRouteChildren = {
-  BattlesIdRoute: BattlesIdRoute,
-}
-
-const BattlesRouteWithChildren =
-  BattlesRoute._addFileChildren(BattlesRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
-  BattlesRoute: BattlesRouteWithChildren,
+  BattlesRoute: BattlesRoute,
   DiscoverRoute: DiscoverRoute,
+  BattlesIdRoute: BattlesIdRoute,
   TrackIdRoute: TrackIdRoute,
   UUsernameRoute: UUsernameRoute,
 }
