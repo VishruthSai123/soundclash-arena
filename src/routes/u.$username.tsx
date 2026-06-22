@@ -124,7 +124,7 @@ function ProfilePage() {
   return (
     <AppShell>
       <div className="relative">
-        <div className="relative pt-24 pb-8 md:pt-40 md:pb-10 px-4 lg:px-8 overflow-hidden bg-background">
+        <div className="relative pt-32 pb-4 md:pt-48 md:pb-6 px-4 lg:px-8 overflow-hidden bg-background">
           {profile.cover_url ? (
             <img src={profile.cover_url} alt="" className="absolute inset-0 w-full h-full object-cover" />
           ) : (
@@ -156,7 +156,7 @@ function ProfilePage() {
           </div>
         </div>
 
-        <div className="px-4 lg:px-8 max-w-5xl mx-auto mt-6 relative">
+        <div className="px-4 lg:px-8 max-w-5xl mx-auto mt-4 relative">
           <div className="flex items-center gap-4 mb-8">
             {isSelf ? (
               <>
