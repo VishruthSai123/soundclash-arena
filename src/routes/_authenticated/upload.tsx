@@ -30,11 +30,27 @@ function UploadPage() {
   const [submitting, setSubmitting] = useState(false);
 
   function onAudio(f: File) {
+    if (!['audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/mp3', 'audio/aac', 'audio/ogg'].includes(f.type)) {
+      toast.error("Invalid audio format. Please use MP3, WAV, or OGG.");
+      return;
+    }
+    if (f.size > 52428800) {
+      toast.error("Audio file too large. Max 50MB.");
+      return;
+    }
     setAudio(f);
     const a = new Audio(URL.createObjectURL(f));
     a.addEventListener("loadedmetadata", () => setDuration(Math.round(a.duration)));
   }
   function onCover(f: File) {
+    if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(f.type)) {
+      toast.error("Invalid image format. Please use JPG, PNG, or WEBP.");
+      return;
+    }
+    if (f.size > 5242880) {
+      toast.error("Cover image too large. Max 5MB.");
+      return;
+    }
     setCover(f);
     setCoverPreview(URL.createObjectURL(f));
   }

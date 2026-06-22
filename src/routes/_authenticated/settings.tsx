@@ -51,11 +51,27 @@ function SettingsPage() {
   }, [profile]);
 
   function onAvatar(f: File) {
+    if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(f.type)) {
+      toast.error("Invalid image format. Please use JPG, PNG, or WEBP.");
+      return;
+    }
+    if (f.size > 5242880) {
+      toast.error("Avatar image too large. Max 5MB.");
+      return;
+    }
     setAvatar(f);
     setAvatarPreview(URL.createObjectURL(f));
   }
 
   function onCover(f: File) {
+    if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(f.type)) {
+      toast.error("Invalid image format. Please use JPG, PNG, or WEBP.");
+      return;
+    }
+    if (f.size > 5242880) {
+      toast.error("Cover image too large. Max 5MB.");
+      return;
+    }
     setCover(f);
     setCoverPreview(URL.createObjectURL(f));
   }
