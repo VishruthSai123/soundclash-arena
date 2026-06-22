@@ -45,9 +45,9 @@ function UpdatePasswordPage() {
     <div className="min-h-screen flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <div className="text-center mb-10">
-          <Link to="/" className="inline-flex items-center gap-2">
-            <div className="h-10 w-10 rounded-xl bg-primary grid place-items-center text-primary-foreground font-bold">S</div>
-            <span className="text-2xl font-display font-bold tracking-tight">Soniq</span>
+          <Link to="/" className="inline-flex items-center gap-1.5">
+            <img src="/logo.png" alt="Soniq Logo" className="h-10 w-10 object-contain" />
+            <span className="text-4xl font-instagram font-normal tracking-wide">Soniq</span>
           </Link>
           <h1 className="mt-8 text-3xl font-display font-bold">New password</h1>
           <p className="mt-2 text-sm text-muted-foreground">Enter your new secure password</p>

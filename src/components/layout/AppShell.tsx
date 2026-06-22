@@ -25,9 +25,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex w-64 shrink-0 flex-col border-r border-border bg-background sticky top-0 h-screen">
         <div className="p-6">
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-primary grid place-items-center text-primary-foreground font-bold">S</div>
-            <span className="text-lg font-display font-bold tracking-tight">Soniq</span>
+          <Link to="/" className="flex items-center gap-1.5">
+            <img src="/logo.png" alt="Soniq Logo" className="h-9 w-9 object-contain" />
+            <span className="text-3xl font-instagram font-normal tracking-wide">Soniq</span>
           </Link>
         </div>
         <nav className="px-3 flex-1 space-y-1">
@@ -72,9 +72,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* Top bar mobile */}
         <header className="lg:hidden sticky top-0 z-50 bg-background border-b border-border">
           <div className="flex items-center justify-between px-4 h-14">
-            <Link to="/" className="flex items-center gap-2">
-              <div className="h-7 w-7 rounded-lg bg-primary grid place-items-center text-primary-foreground font-bold text-sm">S</div>
-              <span className="font-display font-bold">Soniq</span>
+            <Link to="/" className="flex items-center gap-1.5">
+              <img src="/logo.png" alt="Soniq Logo" className="h-7 w-7 object-contain" />
+              <span className="text-2xl font-instagram font-normal tracking-wide">Soniq</span>
             </Link>
             <div className="flex items-center gap-2">
               <Link to="/discover" className="p-2 rounded-full hover:bg-surface"><Search className="h-5 w-5" /></Link>
