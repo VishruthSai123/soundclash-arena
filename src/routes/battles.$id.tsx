@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useAudioPlayer, type AudioTrack } from "@/components/AudioPlayerContext";
-import { Play, Pause, Swords, Trophy, Loader2, ArrowRight } from "lucide-react";
+import { Play, Pause, Swords, Trophy, Loader2, ArrowRight, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { useState, useEffect } from "react";
 
@@ -176,7 +176,18 @@ function BattleDetailPage() {
           {battle.status === "ended" && <span className="inline-block px-3 py-1 mb-4 rounded-full text-xs font-bold uppercase tracking-wider bg-surface-elevated text-foreground">Battle Ended</span>}
           {battle.status === "pending" && <span className="inline-block px-3 py-1 mb-4 rounded-full text-xs font-bold uppercase tracking-wider border border-border text-muted-foreground">Pending Challenge</span>}
           
-          <h1 className="text-4xl md:text-5xl font-display font-bold px-4">{battle.title}</h1>
+          <div className="flex items-center justify-center gap-4">
+            <h1 className="text-4xl md:text-5xl font-display font-bold px-4">{battle.title}</h1>
+            <button 
+              onClick={() => {
+                navigator.clipboard.writeText(window.location.href);
+                toast.success("Battle link copied to clipboard!");
+              }}
+              className="p-3 rounded-full border border-border text-muted-foreground hover:text-foreground hover:bg-surface-elevated transition-colors"
+            >
+              <Share2 className="h-5 w-5" />
+            </button>
+          </div>
         </div>
 
         {/* Pending Actions for Opponent */}
