@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell, Avatar } from "@/components/layout/AppShell";
 import { TrackCard, type TrackCardData } from "@/components/TrackCard";
-import { BadgeCheck, Share2 } from "lucide-react";
+import { BadgeCheck, Share2, Calendar } from "lucide-react";
 import { toast } from "sonner";
+import { format } from "date-fns";
 
 export const Route = createFileRoute("/u/$username")({
   head: ({ params }) => ({
@@ -22,6 +23,7 @@ function ProfilePage() {
   const { username } = Route.useParams();
   const [viewerId, setViewerId] = useState<string | null>(null);
   const [isFollowing, setIsFollowing] = useState(false);
+  const [tab, setTab] = useState<"released" | "popular" | "reposts" | "about">("released");
 
   useEffect(() => { supabase.auth.getUser().then(({ data }) => setViewerId(data.user?.id ?? null)); }, []);
 
@@ -35,12 +37,42 @@ function ProfilePage() {
   });
 
   const { data: tracks } = useQuery({
-    enabled: !!profile?.id,
+    enabled: !!profile?.id && tab === "released",
     queryKey: ["profile-tracks", profile?.id],
     queryFn: async () => {
       const { data } = await supabase.from("tracks").select("id,title,cover_url,plays_count,likes_count,duration_seconds")
         .eq("user_id", profile!.id).eq("is_public", true).order("created_at", { ascending: false });
       return (data ?? []).map((t: any) => ({ ...t, user: { username: profile!.username, display_name: profile!.display_name, avatar_url: profile!.avatar_url } })) as TrackCardData[];
+    },
+  });
+
+  const { data: popularTracks } = useQuery({
+    enabled: !!profile?.id && tab === "popular",
+    queryKey: ["profile-popular-tracks", profile?.id],
+    queryFn: async () => {
+      const { data } = await supabase.from("tracks").select("id,title,cover_url,plays_count,likes_count,duration_seconds")
+        .eq("user_id", profile!.id).eq("is_public", true).order("plays_count", { ascending: false });
+      return (data ?? []).map((t: any) => ({ ...t, user: { username: profile!.username, display_name: profile!.display_name, avatar_url: profile!.avatar_url } })) as TrackCardData[];
+    },
+  });
+
+  const { data: reposts } = useQuery({
+    enabled: !!profile?.id && tab === "reposts",
+    queryKey: ["profile-reposts", profile?.id],
+    queryFn: async () => {
+      const { data } = await supabase.from("reposts")
+        .select("track_id, tracks!reposts_track_id_fkey(id,title,cover_url,plays_count,likes_count,duration_seconds,profiles!tracks_user_id_fkey(username,display_name,avatar_url))")
+        .eq("user_id", profile!.id)
+        .order("created_at", { ascending: false });
+      
+      return (data ?? []).map((r: any) => {
+        const t = r.tracks;
+        if (!t) return null;
+        return {
+          id: t.id, title: t.title, cover_url: t.cover_url, plays_count: t.plays_count, likes_count: t.likes_count, duration_seconds: t.duration_seconds,
+          user: { username: t.profiles?.username, display_name: t.profiles?.display_name, avatar_url: t.profiles?.avatar_url }
+        } as TrackCardData;
+      }).filter(Boolean) as TrackCardData[];
     },
   });
 
@@ -74,56 +106,105 @@ function ProfilePage() {
   return (
     <AppShell>
       <div className="relative">
-        <div className="h-48 md:h-64 bg-surface-elevated overflow-hidden">
-          {profile.cover_url && <img src={profile.cover_url} className="w-full h-full object-cover" alt="" />}
-        </div>
-        <div className="px-4 lg:px-8 max-w-5xl mx-auto -mt-16 relative">
-          <div className="flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-6">
-            <div className="ring-4 ring-background rounded-full">
+        <div className="pt-12 pb-8 md:pt-24 md:pb-10 bg-gradient-to-b from-surface-elevated to-background px-4 lg:px-8 border-b border-border/50">
+          <div className="max-w-5xl mx-auto flex flex-col md:flex-row md:items-end gap-6 md:gap-8">
+            <div className="shrink-0 shadow-2xl rounded-full">
               <Avatar url={profile.avatar_url} fallback={profile.display_name ?? profile.username ?? "?"} size="xl" />
             </div>
-            <div className="flex-1 min-w-0 sm:pb-3">
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl md:text-3xl font-display font-bold truncate">{profile.display_name ?? profile.username ?? ""}</h1>
-                {profile.verified && <BadgeCheck className="h-6 w-6 text-primary shrink-0" />}
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-bold uppercase tracking-widest mb-1 md:mb-2 text-foreground/80">Profile</p>
+              <div className="flex items-center gap-3">
+                <h1 className="text-5xl md:text-7xl font-display font-black tracking-tighter truncate leading-none pb-1">{profile.display_name ?? profile.username ?? ""}</h1>
+                {profile.verified && <BadgeCheck className="h-8 w-8 text-primary shrink-0" />}
               </div>
-              <p className="text-sm text-muted-foreground">@{profile.username}</p>
-            </div>
-            <div className="flex gap-2 sm:pb-3">
-              {!isSelf && viewerId && (
-                <button onClick={toggleFollow} className={`px-5 py-2 rounded-full text-sm font-semibold transition-colors ${isFollowing ? "bg-surface border border-border" : "bg-primary text-primary-foreground"}`}>
-                  {isFollowing ? "Following" : "Follow"}
-                </button>
-              )}
-              <button onClick={share} className="px-4 py-2 rounded-full border border-border text-sm font-semibold flex items-center gap-2"><Share2 className="h-4 w-4" /></button>
+              <p className="text-sm text-muted-foreground mt-2 md:mt-3">@{profile.username}</p>
+              
+              <div className="mt-4 flex items-center gap-2 text-sm text-foreground/90 font-medium flex-wrap">
+                <span>{profile.total_plays.toLocaleString()} Plays</span>
+                <span className="text-muted-foreground">•</span>
+                <span>{profile.followers_count.toLocaleString()} Followers</span>
+                <span className="text-muted-foreground">•</span>
+                <span>{profile.following_count.toLocaleString()} Following</span>
+                <span className="text-muted-foreground">•</span>
+                <span>{profile.total_likes.toLocaleString()} Likes</span>
+              </div>
             </div>
           </div>
+        </div>
 
-          {profile.bio && <p className="mt-6 text-sm text-foreground/90 max-w-2xl">{profile.bio}</p>}
-
-          <div className="mt-6 flex flex-wrap gap-6 text-sm">
-            <Stat label="Followers" value={profile.followers_count} />
-            <Stat label="Following" value={profile.following_count} />
-            <Stat label="Plays" value={profile.total_plays} />
-            <Stat label="Likes" value={profile.total_likes} />
-          </div>
-
-          {profile.genres && profile.genres.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {(profile.genres ?? []).map((g: string) => <span key={g} className="px-3 py-1 rounded-full bg-surface text-xs text-muted-foreground">{g}</span>)}
-            </div>
-          )}
-
-          <section className="mt-12">
-            <h2 className="text-lg font-display font-bold mb-4">Released music</h2>
-            {tracks && tracks.length > 0 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                {tracks.map((t) => <TrackCard key={t.id} track={t} />)}
-              </div>
-            ) : (
-              <div className="card-surface p-12 text-center text-muted-foreground">No tracks yet.</div>
+        <div className="px-4 lg:px-8 max-w-5xl mx-auto mt-6 relative">
+          <div className="flex items-center gap-4 mb-8">
+            {!isSelf && viewerId && (
+              <button onClick={toggleFollow} className={`px-8 py-3 rounded-full text-sm font-bold tracking-wide transition-colors ${isFollowing ? "border border-muted-foreground text-foreground hover:border-foreground" : "bg-foreground text-background hover:scale-105"}`}>
+                {isFollowing ? "Following" : "Follow"}
+              </button>
             )}
-          </section>
+            <button onClick={share} className="p-3 rounded-full border border-muted-foreground/50 text-muted-foreground hover:text-foreground hover:border-foreground transition-all">
+              <Share2 className="h-5 w-5" />
+            </button>
+          </div>
+
+          {profile.bio && <p className="mb-8 text-sm text-foreground/90 max-w-2xl leading-relaxed">{profile.bio}</p>}
+
+          <div className="mt-12">
+            <div className="flex items-center gap-6 border-b border-border mb-6">
+              <TabButton active={tab === "released"} onClick={() => setTab("released")} label="Released" />
+              <TabButton active={tab === "popular"} onClick={() => setTab("popular")} label="Popular" />
+              <TabButton active={tab === "reposts"} onClick={() => setTab("reposts")} label="Reposts" />
+              <TabButton active={tab === "about"} onClick={() => setTab("about")} label="About" />
+            </div>
+
+            {tab === "released" && (
+              tracks && tracks.length > 0 ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                  {tracks.map((t) => <TrackCard key={t.id} track={t} />)}
+                </div>
+              ) : (
+                <div className="card-surface p-12 text-center text-muted-foreground">No released tracks.</div>
+              )
+            )}
+
+            {tab === "popular" && (
+              popularTracks && popularTracks.length > 0 ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                  {popularTracks.map((t) => <TrackCard key={t.id} track={t} />)}
+                </div>
+              ) : (
+                <div className="card-surface p-12 text-center text-muted-foreground">No tracks to show.</div>
+              )
+            )}
+
+            {tab === "reposts" && (
+              reposts && reposts.length > 0 ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                  {reposts.map((t) => <TrackCard key={t.id} track={t} />)}
+                </div>
+              ) : (
+                <div className="card-surface p-12 text-center text-muted-foreground">No reposts yet.</div>
+              )
+            )}
+
+            {tab === "about" && (
+              <div className="card-surface p-6 max-w-2xl">
+                <h3 className="font-semibold text-lg mb-4">About {profile.display_name ?? profile.username}</h3>
+                {profile.bio && <p className="mb-6 whitespace-pre-wrap text-foreground/90 leading-relaxed">{profile.bio}</p>}
+                
+                {profile.genres && profile.genres.length > 0 && (
+                  <div className="mb-6">
+                    <h4 className="text-sm font-semibold text-muted-foreground mb-3">Genres</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {(profile.genres ?? []).map((g: string) => <span key={g} className="px-3 py-1 rounded-full bg-surface-elevated text-xs font-medium">{g}</span>)}
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex items-center gap-2 text-sm text-muted-foreground mt-8 pt-6 border-t border-border">
+                  <Calendar className="h-4 w-4" />
+                  <span>Joined SoundClash on {format(new Date(profile.created_at), "MMMM d, yyyy")}</span>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </AppShell>
@@ -136,5 +217,18 @@ function Stat({ label, value }: { label: string; value: number }) {
       <p className="text-lg font-display font-bold">{value.toLocaleString()}</p>
       <p className="text-xs text-muted-foreground uppercase tracking-wider">{label}</p>
     </div>
+  );
+}
+
+function TabButton({ active, onClick, label }: { active: boolean; onClick: () => void; label: string }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`pb-4 text-sm font-semibold border-b-2 transition-colors ${
+        active ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+      }`}
+    >
+      {label}
+    </button>
   );
 }

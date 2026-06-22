@@ -1,0 +1,198 @@
+import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { useAudioPlayer } from "./AudioPlayerContext";
+import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, X, ChevronUp } from "lucide-react";
+
+function formatTime(s: number): string {
+  if (!s || !isFinite(s)) return "0:00";
+  const m = Math.floor(s / 60);
+  const r = Math.floor(s % 60);
+  return `${m}:${r.toString().padStart(2, "0")}`;
+}
+
+export function AudioPlayer() {
+  const {
+    currentTrack, isPlaying, currentTime, duration,
+    volume, togglePlay, seek, setVolume, playNext, playPrev,
+  } = useAudioPlayer();
+  const [expanded, setExpanded] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [prevVolume, setPrevVolume] = useState(0.8);
+
+  if (!currentTrack) return null;
+
+  const progress = duration > 0 ? (currentTime / duration) * 100 : 0;
+
+  function handleSeek(e: React.MouseEvent<HTMLDivElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    seek(pct * duration);
+  }
+
+  function toggleMute() {
+    if (muted) {
+      setVolume(prevVolume);
+      setMuted(false);
+    } else {
+      setPrevVolume(volume);
+      setVolume(0);
+      setMuted(true);
+    }
+  }
+
+  // Full-screen player
+  if (expanded) {
+    return (
+      <div className="fixed inset-0 z-50 bg-background flex flex-col">
+        <div className="flex items-center justify-between p-4">
+          <button onClick={() => setExpanded(false)} className="p-2 rounded-full hover:bg-accent">
+            <X className="h-5 w-5" />
+          </button>
+          <span className="text-xs uppercase tracking-widest text-muted-foreground">Now Playing</span>
+          <div className="w-9" />
+        </div>
+
+        <div className="flex-1 flex flex-col items-center justify-center px-8 max-w-lg mx-auto w-full">
+          {/* Cover */}
+          <div className="w-full max-w-sm aspect-square rounded-2xl overflow-hidden bg-surface-elevated shadow-lift mb-10">
+            {currentTrack.cover_url ? (
+              <img src={currentTrack.cover_url} alt="" className="w-full h-full object-cover" />
+            ) : (
+              <div className="w-full h-full bg-surface-elevated" />
+            )}
+          </div>
+
+          {/* Info */}
+          <div className="w-full text-center mb-8">
+            <h2 className="text-xl font-display font-bold truncate">{currentTrack.title}</h2>
+            {currentTrack.artistUsername ? (
+              <Link
+                to="/u/$username"
+                params={{ username: currentTrack.artistUsername }}
+                onClick={() => setExpanded(false)}
+                className="text-sm text-muted-foreground hover:text-foreground"
+              >
+                {currentTrack.artist}
+              </Link>
+            ) : (
+              <p className="text-sm text-muted-foreground">{currentTrack.artist}</p>
+            )}
+          </div>
+
+          {/* Seek bar */}
+          <div className="w-full mb-2">
+            <div className="h-1.5 bg-surface-elevated rounded-full cursor-pointer group" onClick={handleSeek}>
+              <div
+                className="h-full bg-primary rounded-full relative transition-all"
+                style={{ width: `${progress}%` }}
+              >
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 h-4 w-4 rounded-full bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+              </div>
+            </div>
+            <div className="flex justify-between mt-1.5 text-xs text-muted-foreground tabular-nums">
+              <span>{formatTime(currentTime)}</span>
+              <span>{formatTime(duration)}</span>
+            </div>
+          </div>
+
+          {/* Controls */}
+          <div className="flex items-center gap-8 mt-4">
+            <button onClick={playPrev} className="p-3 rounded-full hover:bg-accent text-muted-foreground hover:text-foreground transition-colors">
+              <SkipBack className="h-6 w-6" />
+            </button>
+            <button
+              onClick={() => togglePlay()}
+              className="h-16 w-16 rounded-full bg-primary text-primary-foreground grid place-items-center shadow-lift hover:scale-105 transition-transform"
+            >
+              {isPlaying ? <Pause className="h-7 w-7" /> : <Play className="h-7 w-7 ml-1" />}
+            </button>
+            <button onClick={playNext} className="p-3 rounded-full hover:bg-accent text-muted-foreground hover:text-foreground transition-colors">
+              <SkipForward className="h-6 w-6" />
+            </button>
+          </div>
+
+          {/* Volume */}
+          <div className="flex items-center gap-3 mt-8 w-full max-w-xs">
+            <button onClick={toggleMute} className="text-muted-foreground hover:text-foreground">
+              {muted || volume === 0 ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+            </button>
+            <div
+              className="flex-1 h-1 bg-surface-elevated rounded-full cursor-pointer"
+              onClick={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                setVolume(pct);
+                setMuted(false);
+              }}
+            >
+              <div className="h-full bg-muted-foreground rounded-full" style={{ width: `${volume * 100}%` }} />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Mini player
+  return (
+    <div className="fixed bottom-16 lg:bottom-0 inset-x-0 z-50 bg-surface-elevated border-t border-border">
+      {/* Progress bar on top */}
+      <div className="h-1 bg-background cursor-pointer" onClick={handleSeek}>
+        <div className="h-full bg-primary transition-all" style={{ width: `${progress}%` }} />
+      </div>
+
+      <div className="flex items-center gap-3 px-3 h-16 max-w-screen-2xl mx-auto">
+        {/* Cover + info */}
+        <button onClick={() => setExpanded(true)} className="flex items-center gap-3 flex-1 min-w-0">
+          <div className="h-10 w-10 rounded-lg overflow-hidden bg-surface-elevated shrink-0">
+            {currentTrack.cover_url && (
+              <img src={currentTrack.cover_url} alt="" className="w-full h-full object-cover" />
+            )}
+          </div>
+          <div className="min-w-0 text-left">
+            <p className="text-sm font-medium truncate">{currentTrack.title}</p>
+            <p className="text-xs text-muted-foreground truncate">{currentTrack.artist}</p>
+          </div>
+          <ChevronUp className="h-4 w-4 text-muted-foreground shrink-0 hidden sm:block" />
+        </button>
+
+        {/* Controls */}
+        <div className="flex items-center gap-1">
+          <button onClick={playPrev} className="p-2 rounded-full hover:bg-accent text-muted-foreground hover:text-foreground hidden sm:block">
+            <SkipBack className="h-4 w-4" />
+          </button>
+          <button
+            onClick={() => togglePlay()}
+            className="h-10 w-10 rounded-full bg-primary text-primary-foreground grid place-items-center"
+          >
+            {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 ml-0.5" />}
+          </button>
+          <button onClick={playNext} className="p-2 rounded-full hover:bg-accent text-muted-foreground hover:text-foreground hidden sm:block">
+            <SkipForward className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Time + Volume (desktop) */}
+        <div className="hidden md:flex items-center gap-3 w-40">
+          <span className="text-xs text-muted-foreground tabular-nums whitespace-nowrap">
+            {formatTime(currentTime)} / {formatTime(duration)}
+          </span>
+          <button onClick={toggleMute} className="text-muted-foreground hover:text-foreground shrink-0">
+            {muted || volume === 0 ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+          </button>
+          <div
+            className="flex-1 h-1 bg-surface-elevated rounded-full cursor-pointer"
+            onClick={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+              setVolume(pct);
+              setMuted(false);
+            }}
+          >
+            <div className="h-full bg-muted-foreground rounded-full" style={{ width: `${volume * 100}%` }} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

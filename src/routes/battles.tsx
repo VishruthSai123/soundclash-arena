@@ -1,25 +1,107 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/layout/AppShell";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { BattleCard, type BattleCardData } from "@/components/BattleCard";
+import { CreateBattleDialog } from "@/components/CreateBattleDialog";
+import { useAuth } from "@/lib/auth";
+import { useState } from "react";
 import { Swords } from "lucide-react";
 
 export const Route = createFileRoute("/battles")({
-  head: () => ({ meta: [{ title: "Battles — SoundClash" }, { name: "description", content: "Live music battles on SoundClash." }] }),
-  component: Battles,
+  head: () => ({ meta: [{ title: "Arena Battles — SoundClash" }] }),
+  component: BattlesPage,
 });
 
-function Battles() {
+function BattlesPage() {
+  const { user } = useAuth();
+  const [tab, setTab] = useState<"all" | "live" | "pending" | "ended">("all");
+
+  const { data: battles, isLoading } = useQuery({
+    queryKey: ["battles", tab],
+    queryFn: async () => {
+      let query = supabase.from("battles")
+        .select(`
+          id, title, status, created_at, ends_at, winner_id, votes_challenger, votes_opponent,
+          challenger:profiles!battles_challenger_id_fkey(username,display_name,avatar_url),
+          opponent:profiles!battles_opponent_id_fkey(username,display_name,avatar_url),
+          challenger_track:tracks!battles_challenger_track_id_fkey(title,cover_url),
+          opponent_track:tracks!battles_opponent_track_id_fkey(title,cover_url)
+        `)
+        .order("created_at", { ascending: false });
+
+      if (tab !== "all") {
+        query = query.eq("status", tab);
+      } else {
+        // Exclude pending from "all" unless user is involved
+        if (user) {
+          query = query.or(`status.in.(live,ended),and(status.eq.pending,or(challenger_id.eq.${user.id},opponent_id.eq.${user.id}))`);
+        } else {
+          query = query.in("status", ["live", "ended"]);
+        }
+      }
+
+      const { data, error } = await query;
+      if (error) throw error;
+      return data as unknown as BattleCardData[];
+    }
+  });
+
   return (
     <AppShell>
-      <div className="px-4 lg:px-8 py-6 max-w-5xl mx-auto">
-        <header className="mb-8">
-          <h1 className="text-3xl font-display font-bold flex items-center gap-3"><Swords className="h-7 w-7 text-primary" /> Battles</h1>
-          <p className="mt-2 text-muted-foreground">Head-to-head music challenges. Vote for the winner.</p>
-        </header>
-
-        <div className="card-surface p-12 text-center">
-          <p className="text-muted-foreground">Battle arena coming in the next build phase — schema is ready, UI is next.</p>
+      <div className="max-w-5xl mx-auto px-4 lg:px-8 py-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-10">
+          <div>
+            <h1 className="text-4xl font-display font-bold flex items-center gap-3">
+              <Swords className="h-8 w-8 text-primary" />
+              The Arena
+            </h1>
+            <p className="mt-2 text-muted-foreground text-sm">Head-to-head music battles. Vote for the winner.</p>
+          </div>
+          
+          {user && (
+            <CreateBattleDialog trigger={
+              <button className="h-12 px-6 rounded-full bg-primary text-primary-foreground font-semibold flex items-center gap-2 hover:opacity-90 transition-opacity">
+                <Swords className="h-5 w-5" />
+                Challenge Artist
+              </button>
+            } />
+          )}
         </div>
+
+        <div className="flex items-center gap-6 border-b border-border mb-8 overflow-x-auto custom-scrollbar">
+          <TabButton active={tab === "all"} onClick={() => setTab("all")} label="All Battles" />
+          <TabButton active={tab === "live"} onClick={() => setTab("live")} label="Live" />
+          {user && <TabButton active={tab === "pending"} onClick={() => setTab("pending")} label="Pending" />}
+          <TabButton active={tab === "ended"} onClick={() => setTab("ended")} label="Completed" />
+        </div>
+
+        {isLoading ? (
+          <div className="text-center py-20 text-muted-foreground">Loading battles...</div>
+        ) : battles?.length === 0 ? (
+          <div className="text-center py-20 card-surface">
+            <Swords className="h-12 w-12 mx-auto text-muted-foreground opacity-20 mb-4" />
+            <p className="text-muted-foreground font-medium">No battles found in this category.</p>
+          </div>
+        ) : (
+          <div className="grid md:grid-cols-2 gap-6">
+            {battles?.map((b) => <BattleCard key={b.id} battle={b} />)}
+          </div>
+        )}
       </div>
     </AppShell>
+  );
+}
+
+function TabButton({ active, onClick, label }: { active: boolean; onClick: () => void; label: string }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`pb-4 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap ${
+        active ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+      }`}
+    >
+      {label}
+    </button>
   );
 }

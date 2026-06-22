@@ -12,6 +12,8 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "sonner";
+import { AudioPlayerProvider } from "@/components/AudioPlayerContext";
+import { AudioPlayer } from "@/components/AudioPlayer";
 
 function NotFoundComponent() {
   return (
@@ -93,9 +95,12 @@ function RootComponent() {
   }, [router, queryClient]);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <Outlet />
-      <Toaster theme="dark" position="bottom-center" toastOptions={{ style: { background: "#161A21", border: "1px solid #232833", color: "#fff" } }} />
-    </QueryClientProvider>
+    <AudioPlayerProvider>
+      <QueryClientProvider client={queryClient}>
+        <Outlet />
+        <AudioPlayer />
+        <Toaster theme="dark" position="bottom-center" toastOptions={{ style: { background: "#161A21", border: "1px solid #232833", color: "#fff" } }} />
+      </QueryClientProvider>
+    </AudioPlayerProvider>
   );
 }

@@ -15,6 +15,8 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
+import { Route as TrackIdRouteImport } from './routes/track.$id'
+import { Route as BattlesIdRouteImport } from './routes/battles.$id'
 import { Route as AuthenticatedUploadRouteImport } from './routes/_authenticated/upload'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
@@ -48,6 +50,16 @@ const UUsernameRoute = UUsernameRouteImport.update({
   path: '/u/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TrackIdRoute = TrackIdRouteImport.update({
+  id: '/track/$id',
+  path: '/track/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BattlesIdRoute = BattlesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => BattlesRoute,
+} as any)
 const AuthenticatedUploadRoute = AuthenticatedUploadRouteImport.update({
   id: '/upload',
   path: '/upload',
@@ -68,21 +80,25 @@ const AuthenticatedNotificationsRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/battles': typeof BattlesRoute
+  '/battles': typeof BattlesRouteWithChildren
   '/discover': typeof DiscoverRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/upload': typeof AuthenticatedUploadRoute
+  '/battles/$id': typeof BattlesIdRoute
+  '/track/$id': typeof TrackIdRoute
   '/u/$username': typeof UUsernameRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/battles': typeof BattlesRoute
+  '/battles': typeof BattlesRouteWithChildren
   '/discover': typeof DiscoverRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/upload': typeof AuthenticatedUploadRoute
+  '/battles/$id': typeof BattlesIdRoute
+  '/track/$id': typeof TrackIdRoute
   '/u/$username': typeof UUsernameRoute
 }
 export interface FileRoutesById {
@@ -90,11 +106,13 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
-  '/battles': typeof BattlesRoute
+  '/battles': typeof BattlesRouteWithChildren
   '/discover': typeof DiscoverRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/upload': typeof AuthenticatedUploadRoute
+  '/battles/$id': typeof BattlesIdRoute
+  '/track/$id': typeof TrackIdRoute
   '/u/$username': typeof UUsernameRoute
 }
 export interface FileRouteTypes {
@@ -107,6 +125,8 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/onboarding'
     | '/upload'
+    | '/battles/$id'
+    | '/track/$id'
     | '/u/$username'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -117,6 +137,8 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/onboarding'
     | '/upload'
+    | '/battles/$id'
+    | '/track/$id'
     | '/u/$username'
   id:
     | '__root__'
@@ -128,6 +150,8 @@ export interface FileRouteTypes {
     | '/_authenticated/notifications'
     | '/_authenticated/onboarding'
     | '/_authenticated/upload'
+    | '/battles/$id'
+    | '/track/$id'
     | '/u/$username'
   fileRoutesById: FileRoutesById
 }
@@ -135,8 +159,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
-  BattlesRoute: typeof BattlesRoute
+  BattlesRoute: typeof BattlesRouteWithChildren
   DiscoverRoute: typeof DiscoverRoute
+  TrackIdRoute: typeof TrackIdRoute
   UUsernameRoute: typeof UUsernameRoute
 }
 
@@ -184,6 +209,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UUsernameRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/track/$id': {
+      id: '/track/$id'
+      path: '/track/$id'
+      fullPath: '/track/$id'
+      preLoaderRoute: typeof TrackIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/battles/$id': {
+      id: '/battles/$id'
+      path: '/$id'
+      fullPath: '/battles/$id'
+      preLoaderRoute: typeof BattlesIdRouteImport
+      parentRoute: typeof BattlesRoute
+    }
     '/_authenticated/upload': {
       id: '/_authenticated/upload'
       path: '/upload'
@@ -223,14 +262,36 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface BattlesRouteChildren {
+  BattlesIdRoute: typeof BattlesIdRoute
+}
+
+const BattlesRouteChildren: BattlesRouteChildren = {
+  BattlesIdRoute: BattlesIdRoute,
+}
+
+const BattlesRouteWithChildren =
+  BattlesRoute._addFileChildren(BattlesRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
-  BattlesRoute: BattlesRoute,
+  BattlesRoute: BattlesRouteWithChildren,
   DiscoverRoute: DiscoverRoute,
+  TrackIdRoute: TrackIdRoute,
   UUsernameRoute: UUsernameRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

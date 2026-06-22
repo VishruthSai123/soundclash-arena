@@ -48,30 +48,30 @@
 }
 
 :root {
-  --radius: 0.875rem;
-  /* Core palette (dark only) */
-  --background: oklch(0.16 0.012 250);          /* #0F1115 */
+  --radius: 0.5rem;
+  /* Spotify-like palette */
+  --background: oklch(0.18 0 0);                 /* #121212 */
   --foreground: oklch(1 0 0);                    /* #FFFFFF */
-  --surface: oklch(0.205 0.013 252);             /* #161A21 */
-  --surface-elevated: oklch(0.235 0.014 252);    /* #1C2129 */
-  --card: oklch(0.205 0.013 252);
+  --surface: oklch(0.2 0 0);                     /* #181818 */
+  --surface-elevated: oklch(0.28 0 0);           /* #282828 */
+  --card: oklch(0.2 0 0);
   --card-foreground: oklch(1 0 0);
-  --popover: oklch(0.205 0.013 252);
+  --popover: oklch(0.28 0 0);
   --popover-foreground: oklch(1 0 0);
-  --primary: oklch(0.72 0.17 152);               /* deep emerald */
-  --primary-foreground: oklch(0.12 0.01 250);
-  --secondary: oklch(0.27 0.014 252);
+  --primary: oklch(0.7 0.18 152);                /* Spotify green #1DB954 */
+  --primary-foreground: oklch(0 0 0);            /* Black text on green */
+  --secondary: oklch(0.35 0 0);
   --secondary-foreground: oklch(1 0 0);
-  --muted: oklch(0.235 0.014 252);
-  --muted-foreground: oklch(0.7 0.012 250);      /* #A0A7B5 */
-  --accent: oklch(0.3 0.018 252);
+  --muted: oklch(0.3 0 0);
+  --muted-foreground: oklch(0.7 0 0);            /* #B3B3B3 */
+  --accent: oklch(0.35 0 0);
   --accent-foreground: oklch(1 0 0);
   --destructive: oklch(0.62 0.21 25);
   --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.29 0.014 252);               /* #232833 */
-  --input: oklch(0.27 0.014 252);
-  --ring: oklch(0.72 0.17 152);
-  --glass: oklch(0.205 0.013 252 / 0.72);
+  --border: oklch(0.28 0 0);
+  --input: oklch(0.28 0 0);
+  --ring: oklch(0.7 0.18 152);
+  --glass: oklch(0 0 0 / 0.9);                   /* Solid dark for navigation instead of glass */
 }
 
 .dark { color-scheme: dark; }
@@ -100,19 +100,17 @@
 }
 
 @utility glass {
-  background-color: var(--glass);
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  border: 1px solid color-mix(in oklab, white 6%, transparent);
+  background-color: oklch(0 0 0); /* Solid black */
+  border-top: 1px solid var(--border);
 }
 
 @utility card-surface {
   background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
+  border: none;
 }
 
 @utility hover-lift {
-  transition: transform 200ms ease, background-color 200ms ease, border-color 200ms ease;
-  &:hover { transform: translateY(-2px); background-color: var(--surface-elevated); }
+  transition: background-color 200ms ease;
+  &:hover { background-color: var(--surface-elevated); }
 }

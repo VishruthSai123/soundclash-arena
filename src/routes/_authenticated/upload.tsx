@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/layout/AppShell";
@@ -14,6 +15,7 @@ const GENRES = ["Hip Hop", "R&B", "Pop", "Electronic", "Rock", "Indie", "Afrobea
 
 function UploadPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [userId, setUserId] = useState<string | null>(null);
   useEffect(() => { supabase.auth.getUser().then(({ data }) => setUserId(data.user?.id ?? null)); }, []);
 
@@ -65,6 +67,10 @@ function UploadPage() {
         description: description.trim() || null, lyrics: lyrics.trim() || null,
       });
       if (insErr) throw insErr;
+      
+      // Force refresh of queries
+      queryClient.invalidateQueries();
+      
       toast.success("Track published");
       navigate({ to: "/" });
     } catch (err) {

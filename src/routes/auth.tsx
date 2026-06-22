@@ -1,7 +1,6 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
@@ -18,9 +17,34 @@ function AuthPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    // Handle OAuth callback - check for session on mount
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/" });
+      if (data.session) {
+        // Check if user needs onboarding
+        supabase.from('profiles').select('onboarding_completed').eq('id', data.session.user.id).maybeSingle().then(({ data: profile }) => {
+          if (profile && !profile.onboarding_completed) {
+            navigate({ to: '/onboarding' });
+          } else {
+            navigate({ to: '/' });
+          }
+        });
+      }
     });
+
+    // Listen for auth state changes (handles OAuth redirect)
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' && session) {
+        supabase.from('profiles').select('onboarding_completed').eq('id', session.user.id).maybeSingle().then(({ data: profile }) => {
+          if (profile && !profile.onboarding_completed) {
+            navigate({ to: '/onboarding' });
+          } else {
+            navigate({ to: '/' });
+          }
+        });
+      }
+    });
+
+    return () => subscription.unsubscribe();
   }, [navigate]);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -50,14 +74,16 @@ function AuthPage() {
 
   async function handleGoogle() {
     setLoading(true);
-    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
-    if (result.error) {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth`,
+      },
+    });
+    if (error) {
       toast.error("Google sign-in failed");
       setLoading(false);
-      return;
     }
-    if (result.redirected) return;
-    navigate({ to: "/" });
   }
 
   return (
