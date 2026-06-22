@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useAudioPlayer, type AudioTrack } from "@/components/AudioPlayerContext";
-import { Play, Pause, Swords, Trophy, Loader2, ArrowRight, Share2 } from "lucide-react";
+import { Play, Pause, Swords, Trophy, Loader2, ArrowRight, Share2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useState, useEffect } from "react";
 
@@ -188,15 +188,32 @@ function BattleDetailPage() {
           
           <div className="flex items-center justify-center gap-4">
             <h1 className="text-4xl md:text-5xl font-display font-bold px-4">{battle.title}</h1>
-            <button 
-              onClick={() => {
-                navigator.clipboard.writeText(window.location.href);
-                toast.success("Battle link copied to clipboard!");
-              }}
-              className="p-3 rounded-full border border-border text-muted-foreground hover:text-foreground hover:bg-surface-elevated transition-colors"
-            >
-              <Share2 className="h-5 w-5" />
-            </button>
+            <div className="flex gap-2">
+              <button 
+                onClick={() => {
+                  navigator.clipboard.writeText(window.location.href);
+                  toast.success("Battle link copied to clipboard!");
+                }}
+                className="p-3 rounded-full border border-border text-muted-foreground hover:text-foreground hover:bg-surface-elevated transition-colors"
+                title="Share Battle"
+              >
+                <Share2 className="h-5 w-5" />
+              </button>
+              {(isViewerChallenger || isOpponent) && battle.status !== "ended" && battle.status !== "cancelled" && (
+                <button
+                  onClick={() => {
+                    if (window.confirm("Are you sure you want to cancel this battle?")) {
+                      cancelMutation.mutate();
+                    }
+                  }}
+                  disabled={cancelMutation.isPending}
+                  className="p-3 rounded-full border border-border text-red-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                  title="Cancel Battle"
+                >
+                  <Trash2 className="h-5 w-5" />
+                </button>
+              )}
+            </div>
           </div>
         </div>
 

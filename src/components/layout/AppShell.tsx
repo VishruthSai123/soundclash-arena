@@ -36,16 +36,17 @@ export function AppShell({ children }: { children: ReactNode }) {
             const active = pathname === to || (to !== "/" && pathname.startsWith(to));
             const isNotifications = to === "/notifications";
             return (
-              <Link key={to} to={to} className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-colors relative ${active ? "bg-surface text-foreground" : "text-muted-foreground hover:text-foreground hover:bg-surface/50"}`}>
-                <div className="relative">
-                  <Icon className="h-6 w-6" strokeWidth={active ? 2.5 : 2} fill={active ? "currentColor" : "none"} />
+              <Link key={to} to={to} className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-all relative overflow-hidden ${active ? "bg-surface text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
+                {!active && <div className="absolute inset-0 bg-surface/50 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out rounded-xl pointer-events-none" />}
+                <div className="relative z-10">
+                  <Icon className={`h-6 w-6 transition-all duration-300 ease-out ${!active && "group-hover:scale-110 group-hover:rotate-3 group-hover:text-primary"}`} strokeWidth={active ? 2.5 : 2} fill={active ? "currentColor" : "none"} />
                   {isNotifications && unreadCount > 0 && (
                     <div className="absolute -top-1 -right-1 h-4 min-w-4 px-1 rounded-full bg-red-500 text-[10px] font-bold text-white flex items-center justify-center border-2 border-background">
                       {unreadCount > 99 ? '99+' : unreadCount}
                     </div>
                   )}
                 </div>
-                {label}
+                <span className="relative z-10">{label}</span>
               </Link>
             );
           })}
