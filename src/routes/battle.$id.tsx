@@ -138,13 +138,13 @@ function BattleDetailPage() {
 
   const cancelMutation = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("battles").delete().eq("id", id);
+      if (!user || (user.id !== battle?.challenger_id && user.id !== battle?.opponent_id)) throw new Error("Unauthorized");
+      const { error } = await supabase.from("battles").update({ status: 'cancelled' }).eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["battles"] });
-      // Redirect back to battles listing
-      window.location.href = "/battles";
+      toast.success("Battle cancelled");
+      navigate({ to: "/battles" });
     }
   });
 

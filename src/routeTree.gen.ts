@@ -9,6 +9,8 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as UpdatePasswordRouteImport } from './routes/update-password'
+import { Route as RecoverPasswordRouteImport } from './routes/recover-password'
 import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as BattlesRouteImport } from './routes/battles'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -24,6 +26,16 @@ import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authen
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 
+const UpdatePasswordRoute = UpdatePasswordRouteImport.update({
+  id: '/update-password',
+  path: '/update-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecoverPasswordRoute = RecoverPasswordRouteImport.update({
+  id: '/recover-password',
+  path: '/recover-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DiscoverRoute = DiscoverRouteImport.update({
   id: '/discover',
   path: '/discover',
@@ -100,6 +112,8 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/battles': typeof BattlesRoute
   '/discover': typeof DiscoverRoute
+  '/recover-password': typeof RecoverPasswordRoute
+  '/update-password': typeof UpdatePasswordRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
@@ -115,6 +129,8 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/battles': typeof BattlesRoute
   '/discover': typeof DiscoverRoute
+  '/recover-password': typeof RecoverPasswordRoute
+  '/update-password': typeof UpdatePasswordRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
@@ -132,6 +148,8 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/battles': typeof BattlesRoute
   '/discover': typeof DiscoverRoute
+  '/recover-password': typeof RecoverPasswordRoute
+  '/update-password': typeof UpdatePasswordRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
@@ -149,6 +167,8 @@ export interface FileRouteTypes {
     | '/auth'
     | '/battles'
     | '/discover'
+    | '/recover-password'
+    | '/update-password'
     | '/admin'
     | '/dashboard'
     | '/notifications'
@@ -164,6 +184,8 @@ export interface FileRouteTypes {
     | '/auth'
     | '/battles'
     | '/discover'
+    | '/recover-password'
+    | '/update-password'
     | '/admin'
     | '/dashboard'
     | '/notifications'
@@ -180,6 +202,8 @@ export interface FileRouteTypes {
     | '/auth'
     | '/battles'
     | '/discover'
+    | '/recover-password'
+    | '/update-password'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
     | '/_authenticated/notifications'
@@ -197,6 +221,8 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BattlesRoute: typeof BattlesRoute
   DiscoverRoute: typeof DiscoverRoute
+  RecoverPasswordRoute: typeof RecoverPasswordRoute
+  UpdatePasswordRoute: typeof UpdatePasswordRoute
   BattleIdRoute: typeof BattleIdRoute
   TrackIdRoute: typeof TrackIdRoute
   UUsernameRoute: typeof UUsernameRoute
@@ -204,6 +230,20 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/update-password': {
+      id: '/update-password'
+      path: '/update-password'
+      fullPath: '/update-password'
+      preLoaderRoute: typeof UpdatePasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recover-password': {
+      id: '/recover-password'
+      path: '/recover-password'
+      fullPath: '/recover-password'
+      preLoaderRoute: typeof RecoverPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/discover': {
       id: '/discover'
       path: '/discover'
@@ -332,6 +372,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BattlesRoute: BattlesRoute,
   DiscoverRoute: DiscoverRoute,
+  RecoverPasswordRoute: RecoverPasswordRoute,
+  UpdatePasswordRoute: UpdatePasswordRoute,
   BattleIdRoute: BattleIdRoute,
   TrackIdRoute: TrackIdRoute,
   UUsernameRoute: UUsernameRoute,

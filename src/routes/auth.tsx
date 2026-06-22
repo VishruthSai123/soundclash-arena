@@ -139,12 +139,22 @@ function AuthPage() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          {mode === "signin" ? "New here?" : "Already have an account?"}{" "}
-          <button onClick={() => setMode(mode === "signin" ? "signup" : "signin")} className="text-primary font-semibold hover:underline">
-            {mode === "signin" ? "Create an account" : "Sign in"}
-          </button>
-        </p>
+        <div className="mt-8 text-center text-sm">
+          {mode === "signin" ? (
+            <div className="flex flex-col gap-3">
+              <Link to="/recover-password" className="text-muted-foreground hover:text-foreground hover:underline">
+                Forgot your password?
+              </Link>
+              <button onClick={() => setMode("signup")} className="text-muted-foreground hover:text-foreground hover:underline">
+                Don't have an account? Sign up
+              </button>
+            </div>
+          ) : (
+            <button onClick={() => setMode("signin")} className="text-muted-foreground hover:text-foreground hover:underline">
+              Already have an account? Sign in
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
