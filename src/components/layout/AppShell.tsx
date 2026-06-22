@@ -85,10 +85,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           ].map(({ to, icon: Icon, label }) => {
             const active = pathname === to;
             return (
-              <a key={label} href={to} className={`flex flex-col items-center justify-center gap-1 ${active ? "text-foreground" : "text-muted-foreground hover:text-foreground transition-colors"}`}>
+              <Link key={label} to={to} className={`flex flex-col items-center justify-center gap-1 ${active ? "text-foreground" : "text-muted-foreground hover:text-foreground transition-colors"}`}>
                 <Icon className="h-6 w-6" strokeWidth={active ? 2.5 : 2} fill={active ? "currentColor" : "none"} />
                 <span className="text-[10px] font-medium">{label}</span>
-              </a>
+              </Link>
             );
           })}
         </div>

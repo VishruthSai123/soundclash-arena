@@ -134,7 +134,7 @@ function ProfilePage() {
               <p className="text-sm font-bold uppercase tracking-widest mb-1 md:mb-2 text-foreground/80">Profile</p>
               <div className="flex items-center gap-3">
                 <h1 className="text-5xl md:text-7xl font-display font-black tracking-tighter truncate leading-none pb-1">{profile.display_name ?? profile.username ?? ""}</h1>
-                {profile.verified && <BadgeCheck className="h-8 w-8 text-primary shrink-0" />}
+                {profile.verified && <BadgeCheck className="h-8 w-8 text-background fill-primary shrink-0" />}
               </div>
               <p className="text-sm text-muted-foreground mt-2 md:mt-3">@{profile.username}</p>
               

@@ -1,8 +1,10 @@
-import { Play, Heart, MoreHorizontal, BadgeCheck } from "lucide-react";
+import { Play, Heart, MoreHorizontal, BadgeCheck, Trash2 } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useAudioPlayer } from "./AudioPlayerContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useAuth, useProfile } from "@/lib/auth";
 
 export interface TrackCardData {
   id: string;
@@ -19,6 +21,17 @@ export function TrackCard({ track, contextTracks }: { track: TrackCardData, cont
   const player = useAudioPlayer();
   const navigate = useNavigate();
   const [localPlays, setLocalPlays] = useState(track.plays_count);
+  const { user } = useAuth();
+  const { profile } = useProfile(user?.id);
+  const isOwner = profile?.username === track.user.username;
+
+  async function handleDelete(e: React.MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!confirm("Are you sure you want to delete this track?")) return;
+    await supabase.from("tracks").delete().eq("id", track.id);
+    window.location.reload();
+  }
 
   function handlePlay(e: React.MouseEvent) {
     e.preventDefault();
@@ -89,12 +102,28 @@ export function TrackCard({ track, contextTracks }: { track: TrackCardData, cont
             className="text-xs text-muted-foreground hover:text-foreground truncate flex items-center gap-1 mt-0.5"
           >
             <span className="truncate">{track.user.display_name ?? track.user.username}</span>
-            {track.user.verified && <BadgeCheck className="h-3.5 w-3.5 text-primary shrink-0" />}
+            {track.user.verified && <BadgeCheck className="h-3.5 w-3.5 text-background fill-primary shrink-0" />}
           </div>
         )}
-        <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
-          <span>{formatPlays(localPlays)} plays</span>
-          <span className="flex items-center gap-1"><Heart className="h-3 w-3" /> {track.likes_count}</span>
+        <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground relative z-10">
+          <div className="flex gap-3">
+            <span>{formatPlays(localPlays)} plays</span>
+            <span className="flex items-center gap-1"><Heart className="h-3 w-3" /> {track.likes_count}</span>
+          </div>
+          {isOwner && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); }} className="p-1 -mr-1 rounded-full hover:bg-surface-elevated text-muted-foreground hover:text-foreground transition-colors">
+                  <MoreHorizontal className="h-4 w-4" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
+                <DropdownMenuItem onClick={handleDelete} className="text-destructive focus:bg-destructive/10 focus:text-destructive cursor-pointer">
+                  <Trash2 className="h-4 w-4 mr-2" /> Delete Track
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </div>
       </div>
     </Link>
@@ -105,6 +134,17 @@ export function TrackRow({ track, index, contextTracks }: { track: TrackCardData
   const player = useAudioPlayer();
   const navigate = useNavigate();
   const [localPlays, setLocalPlays] = useState(track.plays_count);
+  const { user } = useAuth();
+  const { profile } = useProfile(user?.id);
+  const isOwner = profile?.username === track.user.username;
+
+  async function handleDelete(e: React.MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!confirm("Are you sure you want to delete this track?")) return;
+    await supabase.from("tracks").delete().eq("id", track.id);
+    window.location.reload();
+  }
 
   function handlePlay(e: React.MouseEvent) {
     e.preventDefault();
@@ -170,12 +210,28 @@ export function TrackRow({ track, index, contextTracks }: { track: TrackCardData
           className="text-xs text-muted-foreground hover:text-foreground truncate cursor-pointer w-fit flex items-center gap-1 mt-0.5"
         >
           <span className="truncate">{track.user.display_name ?? track.user.username}</span>
-          {track.user.verified && <BadgeCheck className="h-3 w-3 text-primary shrink-0" />}
+          {track.user.verified && <BadgeCheck className="h-3 w-3 text-background fill-primary shrink-0" />}
         </div>
       </div>
       <span className="text-xs text-muted-foreground hidden sm:block">{formatPlays(localPlays)} plays</span>
       <span className="text-xs text-muted-foreground tabular-nums">{formatDuration(track.duration_seconds)}</span>
-      <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); }} className="p-2 text-muted-foreground hover:text-foreground"><MoreHorizontal className="h-4 w-4" /></button>
+      
+      {isOwner ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); }} className="p-2 relative z-10 text-muted-foreground hover:text-foreground">
+              <MoreHorizontal className="h-4 w-4" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
+            <DropdownMenuItem onClick={handleDelete} className="text-destructive focus:bg-destructive/10 focus:text-destructive cursor-pointer">
+              <Trash2 className="h-4 w-4 mr-2" /> Delete Track
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : (
+        <div className="w-8" />
+      )}
     </Link>
   );
 }
