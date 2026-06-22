@@ -119,9 +119,8 @@ function BattleDetailPage() {
       await supabase.from("notifications").insert({
         user_id: battle!.challenger_id,
         actor_id: user!.id,
-        type: "battle_start",
-        target_id: id,
-        target_type: "battle"
+        type: "battle_accepted",
+        battle_id: id
       });
     },
     onSuccess: () => {

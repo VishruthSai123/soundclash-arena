@@ -68,8 +68,7 @@ export function CreateBattleDialog({ trigger, onCreated }: { trigger: React.Reac
         user_id: opponent.id,
         actor_id: user.id,
         type: "battle_invite",
-        target_id: data.id,
-        target_type: "battle"
+        battle_id: data.id
       });
 
       return data;

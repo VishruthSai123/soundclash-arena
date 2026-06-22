@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Home, Compass, Swords, Upload, Bell, User, LogOut, Search, BarChart3 } from "lucide-react";
 import { useAuth, useProfile, signOut } from "@/lib/auth";
+import { useNotifications } from "@/hooks/useNotifications";
 
 const NAV = [
   { to: "/", label: "Home", icon: Home },
@@ -15,6 +16,7 @@ const NAV = [
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, loading: authLoading } = useAuth();
   const { profile, loading: profileLoading } = useProfile(user?.id);
+  const { unreadCount } = useNotifications();
   const loading = authLoading || (!!user && profileLoading);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
@@ -32,9 +34,17 @@ export function AppShell({ children }: { children: ReactNode }) {
           {NAV.map(({ to, label, icon: Icon, authed }) => {
             if (authed && !user) return null;
             const active = pathname === to || (to !== "/" && pathname.startsWith(to));
+            const isNotifications = to === "/notifications";
             return (
-              <Link key={to} to={to} className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-colors ${active ? "bg-surface text-foreground" : "text-muted-foreground hover:text-foreground hover:bg-surface/50"}`}>
-                <Icon className="h-6 w-6" strokeWidth={active ? 2.5 : 2} fill={active ? "currentColor" : "none"} />
+              <Link key={to} to={to} className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-colors relative ${active ? "bg-surface text-foreground" : "text-muted-foreground hover:text-foreground hover:bg-surface/50"}`}>
+                <div className="relative">
+                  <Icon className="h-6 w-6" strokeWidth={active ? 2.5 : 2} fill={active ? "currentColor" : "none"} />
+                  {isNotifications && unreadCount > 0 && (
+                    <div className="absolute -top-1 -right-1 h-4 min-w-4 px-1 rounded-full bg-red-500 text-[10px] font-bold text-white flex items-center justify-center border-2 border-background">
+                      {unreadCount > 99 ? '99+' : unreadCount}
+                    </div>
+                  )}
+                </div>
                 {label}
               </Link>
             );
@@ -66,7 +76,19 @@ export function AppShell({ children }: { children: ReactNode }) {
               <div className="h-7 w-7 rounded-lg bg-primary grid place-items-center text-primary-foreground font-bold text-sm">S</div>
               <span className="font-display font-bold">SoundClash</span>
             </Link>
-            <Link to="/discover" className="p-2 -mr-2 rounded-full"><Search className="h-5 w-5" /></Link>
+            <div className="flex items-center gap-2">
+              <Link to="/discover" className="p-2 rounded-full hover:bg-surface"><Search className="h-5 w-5" /></Link>
+              {user && (
+                <Link to="/notifications" className="p-2 rounded-full hover:bg-surface relative">
+                  <Bell className="h-5 w-5" />
+                  {unreadCount > 0 && (
+                    <div className="absolute top-1 right-1.5 h-3.5 min-w-3.5 px-1 rounded-full bg-red-500 text-[9px] font-bold text-white flex items-center justify-center border-2 border-background">
+                      {unreadCount > 99 ? '99+' : unreadCount}
+                    </div>
+                  )}
+                </Link>
+              )}
+            </div>
           </div>
         </header>
 
