@@ -9,8 +9,8 @@ import { useEffect, useRef } from "react";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "SoundClash — Home" },
-      { name: "description", content: "Stream new music, follow creators, and watch live battles on SoundClash." },
+      { title: "Soniq — Home" },
+      { name: "description", content: "Stream new music, follow creators, and watch live battles on Soniq." },
     ],
   }),
   component: Home,
@@ -107,7 +107,7 @@ function EmptyHero() {
   return (
     <div className="card-surface p-8 md:p-12 mb-10 text-center">
       <div className="mx-auto h-14 w-14 rounded-2xl bg-primary/15 grid place-items-center"><Swords className="h-7 w-7 text-primary" /></div>
-      <h1 className="mt-6 text-3xl md:text-4xl font-display font-bold tracking-tight">Welcome to SoundClash</h1>
+      <h1 className="mt-6 text-3xl md:text-4xl font-display font-bold tracking-tight">Welcome to Soniq</h1>
       <p className="mt-3 text-muted-foreground max-w-md mx-auto">Upload your first track, follow other artists, and challenge them to head-to-head battles.</p>
       <div className="mt-8 flex flex-wrap gap-3 justify-center">
         <Link to="/upload" className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground">Upload your first track</Link>

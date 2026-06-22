@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Camera, Check, Loader2, Music } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
-  head: () => ({ meta: [{ title: "Welcome — SoundClash" }] }),
+  head: () => ({ meta: [{ title: "Welcome — Soniq" }] }),
   component: Onboarding,
 });
 
@@ -175,7 +175,7 @@ function Onboarding() {
           <div className="text-center">
             <div className="mx-auto h-16 w-16 rounded-full bg-primary/15 grid place-items-center"><Music className="h-7 w-7 text-primary" /></div>
             <h1 className="mt-6 text-3xl font-display font-bold">You're all set</h1>
-            <p className="mt-2 text-sm text-muted-foreground">Welcome to SoundClash. Time to make some noise.</p>
+            <p className="mt-2 text-sm text-muted-foreground">Welcome to Soniq. Time to make some noise.</p>
             <div className="mt-10 card-surface p-6 text-left">
               <div className="flex items-center gap-4">
                 {avatarPreview ? <img src={avatarPreview} className="h-14 w-14 rounded-full object-cover" /> : <div className="h-14 w-14 rounded-full bg-surface-elevated" />}
@@ -204,7 +204,7 @@ function Onboarding() {
             <button onClick={finish} disabled={saving}
               className="flex-1 rounded-full bg-primary py-3 text-sm font-semibold text-primary-foreground disabled:opacity-40 flex items-center justify-center gap-2">
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-              Enter SoundClash
+              Enter Soniq
             </button>
           )}
         </div>

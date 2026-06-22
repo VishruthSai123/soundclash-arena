@@ -11,9 +11,9 @@ import { format } from "date-fns";
 export const Route = createFileRoute("/u/$username")({
   head: ({ params }) => ({
     meta: [
-      { title: `@${params.username} — SoundClash` },
-      { name: "description", content: `Listen to @${params.username} on SoundClash.` },
-      { property: "og:title", content: `@${params.username} — SoundClash` },
+      { title: `@${params.username} — Soniq` },
+      { name: "description", content: `Listen to @${params.username} on Soniq.` },
+      { property: "og:title", content: `@${params.username} — Soniq` },
     ],
   }),
   component: ProfilePage,
@@ -227,7 +227,7 @@ function ProfilePage() {
 
                 <div className="flex items-center gap-2 text-sm text-muted-foreground mt-8 pt-6 border-t border-border">
                   <Calendar className="h-4 w-4" />
-                  <span>Joined SoundClash on {format(new Date(profile.created_at), "MMMM d, yyyy")}</span>
+                  <span>Joined Soniq on {format(new Date(profile.created_at), "MMMM d, yyyy")}</span>
                 </div>
               </div>
             )}

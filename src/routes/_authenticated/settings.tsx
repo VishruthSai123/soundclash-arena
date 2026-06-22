@@ -8,7 +8,7 @@ import { Loader2, Camera, Trash2, Ban, AlertTriangle, Scale } from "lucide-react
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/settings")({
-  head: () => ({ meta: [{ title: "Settings — SoundClash" }] }),
+  head: () => ({ meta: [{ title: "Settings — Soniq" }] }),
   component: SettingsPage,
 });
 

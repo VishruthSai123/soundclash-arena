@@ -55,9 +55,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "theme-color", content: "#0F1115" },
-      { title: "SoundClash — Music. Battles. Creators." },
-      { name: "description", content: "SoundClash is where artists upload tracks, grow followers, and compete in head-to-head music battles." },
-      { property: "og:title", content: "SoundClash" },
+      { title: "Soniq — Music. Battles. Creators." },
+      { name: "description", content: "Soniq is where artists upload tracks, grow followers, and compete in head-to-head music battles." },
+      { property: "og:title", content: "Soniq" },
       { property: "og:description", content: "Music. Battles. Creators." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -65,7 +65,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/manifest.json" },
-      { rel: "apple-touch-icon", href: "/favicon.ico" }
+      { rel: "icon", href: "/logo.png" },
+      { rel: "apple-touch-icon", href: "/logo.png" }
     ],
   }),
   shellComponent: RootShell,

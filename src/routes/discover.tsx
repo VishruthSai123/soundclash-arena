@@ -7,7 +7,7 @@ import { AppShell, Avatar } from "@/components/layout/AppShell";
 import { TrackRow, type TrackCardData } from "@/components/TrackCard";
 
 export const Route = createFileRoute("/discover")({
-  head: () => ({ meta: [{ title: "Discover — SoundClash" }, { name: "description", content: "Search tracks and artists across SoundClash." }] }),
+  head: () => ({ meta: [{ title: "Discover — Soniq" }, { name: "description", content: "Search tracks and artists across Soniq." }] }),
   component: Discover,
 });
 

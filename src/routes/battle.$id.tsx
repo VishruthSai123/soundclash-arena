@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { useState, useEffect } from "react";
 
 export const Route = createFileRoute("/battle/$id")({
-  head: () => ({ meta: [{ title: "Battle — SoundClash" }] }),
+  head: () => ({ meta: [{ title: "Battle — Soniq" }] }),
   component: BattleDetailPage,
 });
 

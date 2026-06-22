@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({ meta: [{ title: "Sign in — SoundClash" }] }),
+  head: () => ({ meta: [{ title: "Sign in — Soniq" }] }),
   component: AuthPage,
 });
 
@@ -58,7 +58,7 @@ function AuthPage() {
           options: { emailRedirectTo: `${window.location.origin}/onboarding` },
         });
         if (error) throw error;
-        toast.success("Welcome to SoundClash");
+        toast.success("Welcome to Soniq");
         navigate({ to: "/onboarding" });
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -92,7 +92,7 @@ function AuthPage() {
         <div className="text-center mb-10">
           <Link to="/" className="inline-flex items-center gap-2">
             <div className="h-10 w-10 rounded-xl bg-primary grid place-items-center text-primary-foreground font-bold">S</div>
-            <span className="text-2xl font-display font-bold tracking-tight">SoundClash</span>
+            <span className="text-2xl font-display font-bold tracking-tight">Soniq</span>
           </Link>
           <h1 className="mt-8 text-3xl font-display font-bold">{mode === "signin" ? "Welcome back" : "Create your account"}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{mode === "signin" ? "Sign in to continue" : "Join the battle arena"}</p>

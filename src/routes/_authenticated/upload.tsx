@@ -7,7 +7,7 @@ import { Music, Image as ImageIcon, Loader2, Upload as UploadIcon } from "lucide
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/upload")({
-  head: () => ({ meta: [{ title: "Upload — SoundClash" }] }),
+  head: () => ({ meta: [{ title: "Upload — Soniq" }] }),
   component: UploadPage,
 });
 

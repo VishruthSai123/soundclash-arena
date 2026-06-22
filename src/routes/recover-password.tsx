@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/recover-password")({
-  head: () => ({ meta: [{ title: "Recover Password — SoundClash" }] }),
+  head: () => ({ meta: [{ title: "Recover Password — Soniq" }] }),
   component: RecoverPasswordPage,
 });
 
@@ -38,7 +38,7 @@ function RecoverPasswordPage() {
         <div className="text-center mb-10">
           <Link to="/" className="inline-flex items-center gap-2">
             <div className="h-10 w-10 rounded-xl bg-primary grid place-items-center text-primary-foreground font-bold">S</div>
-            <span className="text-2xl font-display font-bold tracking-tight">SoundClash</span>
+            <span className="text-2xl font-display font-bold tracking-tight">Soniq</span>
           </Link>
           <h1 className="mt-8 text-3xl font-display font-bold">Recover password</h1>
           <p className="mt-2 text-sm text-muted-foreground">We'll send you a link to reset your password</p>

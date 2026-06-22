@@ -1,6 +1,6 @@
 {
-  "name": "SoundClash",
-  "short_name": "SoundClash",
+  "name": "Soniq",
+  "short_name": "Soniq",
   "description": "The ultimate platform for creators to upload, stream, and battle tracks.",
   "start_url": "/",
   "display": "standalone",
@@ -8,9 +8,9 @@
   "theme_color": "#09090b",
   "icons": [
     {
-      "src": "/favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
     }
   ]
 }

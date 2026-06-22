@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { BarChart3, TrendingUp, Users, PlayCircle, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "Creator Dashboard — SoundClash" }] }),
+  head: () => ({ meta: [{ title: "Creator Dashboard — Soniq" }] }),
   component: DashboardPage,
 });
 

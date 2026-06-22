@@ -8,7 +8,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/_authenticated/notifications")({
-  head: () => ({ meta: [{ title: "Notifications — SoundClash" }] }),
+  head: () => ({ meta: [{ title: "Notifications — Soniq" }] }),
   component: Notifications,
 });
 

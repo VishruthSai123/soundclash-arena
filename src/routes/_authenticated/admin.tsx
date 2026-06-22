@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  head: () => ({ meta: [{ title: "Admin Panel — SoundClash" }] }),
+  head: () => ({ meta: [{ title: "Admin Panel — Soniq" }] }),
   component: AdminDashboard,
 });
 

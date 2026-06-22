@@ -9,7 +9,7 @@ import { useState } from "react";
 import { Swords } from "lucide-react";
 
 export const Route = createFileRoute("/battles")({
-  head: () => ({ meta: [{ title: "Arena Battles — SoundClash" }] }),
+  head: () => ({ meta: [{ title: "Arena Battles — Soniq" }] }),
   component: BattlesPage,
 });
 

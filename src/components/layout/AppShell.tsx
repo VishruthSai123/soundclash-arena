@@ -27,7 +27,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="p-6">
           <Link to="/" className="flex items-center gap-2.5">
             <div className="h-9 w-9 rounded-xl bg-primary grid place-items-center text-primary-foreground font-bold">S</div>
-            <span className="text-lg font-display font-bold tracking-tight">SoundClash</span>
+            <span className="text-lg font-display font-bold tracking-tight">Soniq</span>
           </Link>
         </div>
         <nav className="px-3 flex-1 space-y-1">
@@ -74,7 +74,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex items-center justify-between px-4 h-14">
             <Link to="/" className="flex items-center gap-2">
               <div className="h-7 w-7 rounded-lg bg-primary grid place-items-center text-primary-foreground font-bold text-sm">S</div>
-              <span className="font-display font-bold">SoundClash</span>
+              <span className="font-display font-bold">Soniq</span>
             </Link>
             <div className="flex items-center gap-2">
               <Link to="/discover" className="p-2 rounded-full hover:bg-surface"><Search className="h-5 w-5" /></Link>
