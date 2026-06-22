@@ -81,14 +81,19 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="flex items-center gap-2 drop-shadow-md">
               <Link to="/discover" className="p-2 rounded-full hover:bg-black/20"><Search className="h-5 w-5" /></Link>
               {user && (
-                <Link to="/notifications" className="p-2 rounded-full hover:bg-black/20 relative">
-                  <Bell className="h-5 w-5" />
-                  {unreadCount > 0 && (
-                    <div className="absolute top-1 right-1.5 h-3.5 min-w-3.5 px-1 rounded-full bg-red-500 text-[9px] font-bold text-white flex items-center justify-center border-2 border-background">
-                      {unreadCount > 99 ? '99+' : unreadCount}
-                    </div>
-                  )}
-                </Link>
+                <>
+                  <Link to="/notifications" className="p-2 rounded-full hover:bg-black/20 relative">
+                    <Bell className="h-5 w-5" />
+                    {unreadCount > 0 && (
+                      <div className="absolute top-1 right-1.5 h-3.5 min-w-3.5 px-1 rounded-full bg-red-500 text-[9px] font-bold text-white flex items-center justify-center border-2 border-background">
+                        {unreadCount > 99 ? '99+' : unreadCount}
+                      </div>
+                    )}
+                  </Link>
+                  <button onClick={signOut} className="p-2 rounded-full hover:bg-black/20 text-red-500" title="Sign Out">
+                    <LogOut className="h-5 w-5" />
+                  </button>
+                </>
               )}
             </div>
           </div>
