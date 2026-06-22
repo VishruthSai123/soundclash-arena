@@ -14,6 +14,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "sonner";
 import { AudioPlayerProvider } from "@/components/AudioPlayerContext";
 import { AudioPlayer } from "@/components/AudioPlayer";
+import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 
 function NotFoundComponent() {
   return (
@@ -112,6 +114,8 @@ function RootComponent() {
         <Outlet />
         <AudioPlayer />
         <Toaster theme="dark" position="bottom-center" toastOptions={{ style: { background: "#161A21", border: "1px solid #232833", color: "#fff" } }} />
+        <Analytics />
+        <SpeedInsights />
       </QueryClientProvider>
     </AudioPlayerProvider>
   );

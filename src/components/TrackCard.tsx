@@ -1,5 +1,5 @@
 import { Play, Heart, MoreHorizontal, BadgeCheck, Trash2 } from "lucide-react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useAudioPlayer } from "./AudioPlayerContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
@@ -25,12 +25,14 @@ export function TrackCard({ track, contextTracks }: { track: TrackCardData, cont
   const { profile } = useProfile(user?.id);
   const isOwner = profile?.username === track.user.username;
 
+  const router = useRouter();
+
   async function handleDelete(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
     if (!confirm("Are you sure you want to delete this track?")) return;
     await supabase.from("tracks").delete().eq("id", track.id);
-    window.location.reload();
+    router.invalidate();
   }
 
   function handlePlay(e: React.MouseEvent) {
@@ -138,12 +140,14 @@ export function TrackRow({ track, index, contextTracks }: { track: TrackCardData
   const { profile } = useProfile(user?.id);
   const isOwner = profile?.username === track.user.username;
 
+  const router = useRouter();
+
   async function handleDelete(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
     if (!confirm("Are you sure you want to delete this track?")) return;
     await supabase.from("tracks").delete().eq("id", track.id);
-    window.location.reload();
+    router.invalidate();
   }
 
   function handlePlay(e: React.MouseEvent) {
