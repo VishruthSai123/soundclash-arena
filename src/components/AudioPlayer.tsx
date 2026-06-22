@@ -14,7 +14,7 @@ export function AudioPlayer() {
   const {
     currentTrack, isPlaying, currentTime, duration,
     volume, togglePlay, seek, setVolume, playNext, playPrev,
-    isShuffled, repeatMode, setIsShuffled, setRepeatMode,
+    isShuffled, repeatMode, setIsShuffled, setRepeatMode, closePlayer,
   } = useAudioPlayer();
   const [expanded, setExpanded] = useState(false);
   const [minimized, setMinimized] = useState(false);
@@ -169,9 +169,16 @@ export function AudioPlayer() {
           
           <button 
             onClick={() => setMinimized(false)}
-            className="h-10 w-10 rounded-full hover:bg-accent grid place-items-center text-muted-foreground hover:text-foreground transition-colors mr-1"
+            className="h-10 w-10 rounded-full hover:bg-accent grid place-items-center text-muted-foreground hover:text-foreground transition-colors"
           >
             <Maximize2 className="h-4 w-4" />
+          </button>
+
+          <button 
+            onClick={closePlayer}
+            className="h-10 w-10 rounded-full hover:bg-destructive/10 grid place-items-center text-muted-foreground hover:text-destructive transition-colors mr-1"
+          >
+            <X className="h-4 w-4" />
           </button>
         </div>
       </div>
@@ -221,6 +228,12 @@ export function AudioPlayer() {
           >
             <Minimize2 className="h-4 w-4" />
           </button>
+          <button 
+            onClick={(e) => { e.stopPropagation(); closePlayer(); }}
+            className="p-2 rounded-full hover:bg-destructive/10 text-muted-foreground hover:text-destructive md:hidden"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
 
         {/* Time + Volume (desktop) */}
@@ -247,6 +260,12 @@ export function AudioPlayer() {
             className="p-1.5 ml-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent shrink-0 transition-colors"
           >
             <Minimize2 className="h-4 w-4" />
+          </button>
+          <button 
+            onClick={closePlayer}
+            className="p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0 transition-colors"
+          >
+            <X className="h-4 w-4" />
           </button>
         </div>
       </div>

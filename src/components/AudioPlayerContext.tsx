@@ -35,6 +35,7 @@ interface AudioPlayerActions {
   isCurrentTrack: (trackId: string) => boolean;
   setIsShuffled: (shuffled: boolean) => void;
   setRepeatMode: (mode: 'off' | 'all' | 'one') => void;
+  closePlayer: () => void;
 }
 
 type AudioContextType = AudioPlayerState & AudioPlayerActions;
@@ -219,6 +220,16 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     return currentTrack?.id === trackId;
   }, [currentTrack]);
 
+  const closePlayer = useCallback(() => {
+    pause();
+    setCurrentTrack(null);
+    setQueue([]);
+    setHistory([]);
+    if (audioRef.current) {
+      audioRef.current.src = "";
+    }
+  }, [pause]);
+
   return (
     <AudioPlayerContext.Provider
       value={{
@@ -226,6 +237,7 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
         isShuffled, repeatMode, setIsShuffled, setRepeatMode,
         play: playTrack, pause, resume, togglePlay, seek, setVolume,
         playNext, playPrev, addToQueue, clearQueue, isCurrentTrack,
+        closePlayer,
       }}
     >
       {children}
