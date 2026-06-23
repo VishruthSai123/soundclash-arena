@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AppShell } from "@/components/layout/AppShell";
 import { useAuth, useProfile } from "@/lib/auth";
-import { ShieldAlert, Users, Music, Swords, Flag, Trash2, Ban, CheckCircle, Scale, AlertTriangle } from "lucide-react";
+import { ShieldAlert, Users, Music, Swords, Flag, Trash2, Ban, CheckCircle, Scale, AlertTriangle, Search, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -18,6 +18,10 @@ function AdminDashboard() {
   const [reports, setReports] = useState<any[]>([]);
   const [appeals, setAppeals] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [searching, setSearching] = useState(false);
 
   useEffect(() => {
     if (!authLoading && !profileLoading && profile && !profile.is_admin) {
@@ -90,6 +94,18 @@ function AdminDashboard() {
       _target_user_id: userId
     });
     alert('User verified.');
+  }
+
+  async function searchUsers() {
+    if (!searchQuery.trim()) return;
+    setSearching(true);
+    const { data } = await supabase
+      .from('profiles')
+      .select('id, username, display_name, is_suspended, verified')
+      .or(`username.ilike.%${searchQuery}%,display_name.ilike.%${searchQuery}%`)
+      .limit(10);
+    setSearchResults(data || []);
+    setSearching(false);
   }
 
   if (authLoading || profileLoading) {
@@ -210,6 +226,48 @@ function AdminDashboard() {
                   <ShieldAlert className="h-4 w-4 text-yellow-500" /> Issue Copyright Strike
                 </button>
               </div>
+            </section>
+
+            <section className="bg-surface border border-border rounded-xl p-6">
+              <h2 className="text-lg font-bold mb-4">User Search</h2>
+              <div className="flex gap-2 mb-4">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <input 
+                    type="text" 
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && searchUsers()}
+                    placeholder="Search by username..." 
+                    className="w-full pl-9 pr-4 py-2 text-sm bg-background border border-border rounded-lg outline-none focus:border-primary"
+                  />
+                </div>
+                <button onClick={searchUsers} disabled={searching} className="bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium">
+                  {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : "Search"}
+                </button>
+              </div>
+
+              {searchResults.length > 0 && (
+                <div className="space-y-2">
+                  {searchResults.map(result => (
+                    <div key={result.id} className="p-3 bg-background border border-border rounded-lg text-sm flex flex-col gap-2">
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold">{result.display_name} <span className="text-muted-foreground font-normal">@{result.username}</span></span>
+                        {result.is_suspended && <span className="text-xs bg-destructive/10 text-destructive px-2 py-0.5 rounded">Suspended</span>}
+                      </div>
+                      <div className="text-[10px] text-muted-foreground font-mono truncate mb-2">{result.id}</div>
+                      <div className="flex gap-2">
+                        <button onClick={() => handleSuspend(result.id)} className="flex-1 bg-destructive/10 text-destructive py-1.5 rounded text-xs font-semibold hover:bg-destructive hover:text-white transition-colors">
+                          Suspend
+                        </button>
+                        <button onClick={() => handleVerify(result.id)} disabled={result.verified} className="flex-1 bg-primary/10 text-primary py-1.5 rounded text-xs font-semibold hover:bg-primary hover:text-white transition-colors disabled:opacity-50">
+                          {result.verified ? "Verified" : "Verify"}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </section>
           </div>
         </div>

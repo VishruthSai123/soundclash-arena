@@ -108,13 +108,6 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     audio.addEventListener("play", onPlay);
     audio.addEventListener("pause", onPause);
 
-    // Media Session API handlers
-    if ('mediaSession' in navigator) {
-      navigator.mediaSession.setActionHandler('play', () => resume());
-      navigator.mediaSession.setActionHandler('pause', () => pause());
-      navigator.mediaSession.setActionHandler('previoustrack', () => playPrev());
-      navigator.mediaSession.setActionHandler('nexttrack', () => playNext());
-    }
 
     return () => {
       audio.removeEventListener("timeupdate", onTimeUpdate);
@@ -207,6 +200,19 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
       playTrack(prev);
     }
   }, [history, currentTrack, playTrack]);
+
+  // Update Media Session handlers when functions change to prevent stale closures
+  useEffect(() => {
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.setActionHandler('play', () => resume());
+      navigator.mediaSession.setActionHandler('pause', () => pause());
+      navigator.mediaSession.setActionHandler('previoustrack', () => playPrev());
+      navigator.mediaSession.setActionHandler('nexttrack', () => playNext());
+      navigator.mediaSession.setActionHandler('seekto', (details) => {
+        if (details.seekTime !== undefined) seek(details.seekTime);
+      });
+    }
+  }, [resume, pause, playPrev, playNext, seek]);
 
   const addToQueue = useCallback((track: AudioTrack) => {
     setQueue((q) => [...q, track]);

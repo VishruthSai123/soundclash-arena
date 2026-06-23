@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/layout/AppShell";
 import { useAuth, useProfile, signOut } from "@/lib/auth";
-import { Loader2, Camera, Trash2, Ban, AlertTriangle, Scale } from "lucide-react";
+import { Loader2, Camera, Trash2, Ban, Scale, Download } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/settings")({
@@ -140,6 +140,28 @@ function SettingsPage() {
       toast.error("Failed to delete account. You may need admin assistance.");
     } finally {
       setDeleting(false);
+    }
+  }
+
+  async function handleExportData() {
+    if (!profile) return;
+    try {
+      const exportData = {
+        profile,
+        exportDate: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `soundclash_data_${profile.username}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast.success("Data exported successfully");
+    } catch (err) {
+      toast.error("Failed to export data");
     }
   }
 
@@ -282,9 +304,17 @@ function SettingsPage() {
             </div>
           </section>
 
-          {/* Danger Zone */}
+          {/* Account Data & Privacy */}
           <section className="pt-12 mt-12 border-t border-border">
-            <h2 className="text-lg font-semibold text-destructive mb-4">Danger Zone</h2>
+            <h2 className="text-lg font-semibold text-destructive mb-4">Account Data & Privacy</h2>
+            <div className="bg-surface border border-border rounded-xl p-6 mb-6">
+              <h3 className="font-semibold mb-2">Export My Data</h3>
+              <p className="text-sm text-muted-foreground mb-4">Download a copy of your personal data, including your profile information and preferences, in JSON format.</p>
+              <button onClick={handleExportData} className="bg-surface-elevated hover:bg-accent px-6 py-2.5 rounded-lg font-medium transition-colors">
+                Export Data
+              </button>
+            </div>
+
             <div className="bg-surface border border-destructive/20 rounded-xl p-6">
               <h3 className="font-semibold mb-2">Delete Account</h3>
               <p className="text-sm text-muted-foreground mb-6">Once you delete your account, there is no going back. All your tracks, battles, comments, and profile data will be permanently wiped.</p>

@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useAudioPlayer, type AudioTrack } from "@/components/AudioPlayerContext";
-import { Play, Pause, Swords, Trophy, Loader2, ArrowRight, Share2, Trash2 } from "lucide-react";
+import { Play, Pause, Swords, Trophy, Loader2, ArrowRight, Share2, Square, Users as UsersIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useState, useEffect } from "react";
 
@@ -53,6 +53,23 @@ function BattleDetailPage() {
         .eq("user_id", user!.id)
         .maybeSingle();
       return data?.voted_for ?? null;
+    }
+  });
+
+  // Fetch top voters if ended
+  const { data: topVoters } = useQuery({
+    queryKey: ["battle-top-voters", id],
+    enabled: battle?.status === "ended",
+    queryFn: async () => {
+      const { data } = await supabase.from("battle_votes")
+        .select(`
+          user_id,
+          profiles!battle_votes_user_id_fkey(username, display_name, avatar_url)
+        `)
+        .eq("battle_id", id)
+        .order("created_at", { ascending: true })
+        .limit(10);
+      return data ?? [];
     }
   });
 
@@ -136,15 +153,27 @@ function BattleDetailPage() {
     }
   });
 
-  const cancelMutation = useMutation({
+  const endMutation = useMutation({
     mutationFn: async () => {
       if (!user || (user.id !== battle?.challenger_id && user.id !== battle?.opponent_id)) throw new Error("Unauthorized");
-      const { error } = await supabase.from("battles").update({ status: 'cancelled' }).eq("id", id);
+      
+      let winner_id = null;
+      if (battle.votes_challenger > battle.votes_opponent) {
+        winner_id = battle.challenger_id;
+      } else if (battle.votes_opponent > battle.votes_challenger) {
+        winner_id = battle.opponent_id;
+      }
+
+      const { error } = await supabase.from("battles").update({ 
+        status: 'ended',
+        winner_id: winner_id
+      }).eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("Battle cancelled");
-      navigate({ to: "/battles" });
+      toast.success("Battle ended successfully");
+      queryClient.invalidateQueries({ queryKey: ["battle", id] });
+      queryClient.invalidateQueries({ queryKey: ["battle-top-voters", id] });
     }
   });
 
@@ -202,15 +231,15 @@ function BattleDetailPage() {
               {(isViewerChallenger || isOpponent) && battle.status !== "ended" && battle.status !== "cancelled" && (
                 <button
                   onClick={() => {
-                    if (window.confirm("Are you sure you want to cancel this battle?")) {
-                      cancelMutation.mutate();
+                    if (window.confirm("Are you sure you want to end this battle? Results will be finalized.")) {
+                      endMutation.mutate();
                     }
                   }}
-                  disabled={cancelMutation.isPending}
+                  disabled={endMutation.isPending}
                   className="p-3 rounded-full border border-border text-red-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"
-                  title="Cancel Battle"
+                  title="End Battle"
                 >
-                  <Trash2 className="h-5 w-5" />
+                  {endMutation.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Square className="h-5 w-5 fill-current" />}
                 </button>
               )}
             </div>
@@ -223,11 +252,11 @@ function BattleDetailPage() {
             <h3 className="font-bold mb-2">Awaiting Opponent</h3>
             <p className="text-sm text-muted-foreground mb-4">Waiting for {battle.opponent.display_name} to accept this challenge.</p>
             <button
-              onClick={() => cancelMutation.mutate()}
-              disabled={cancelMutation.isPending}
+              onClick={() => endMutation.mutate()}
+              disabled={endMutation.isPending}
               className="w-full py-2.5 rounded-full border border-red-500/50 text-red-500 hover:bg-red-500/10 font-bold text-sm transition-colors"
             >
-              {cancelMutation.isPending ? "Cancelling..." : "Cancel Challenge"}
+              {endMutation.isPending ? "Ending..." : "End Challenge"}
             </button>
           </div>
         )}
@@ -298,8 +327,8 @@ function BattleDetailPage() {
           
           {/* Challenger Side */}
           <div className="flex-1 w-full max-w-sm md:max-w-none card-surface p-6 rounded-3xl relative overflow-hidden group">
-            {battle.winner_id === battle.challenger.username && (
-              <div className="absolute top-4 right-4 bg-yellow-500/20 text-yellow-500 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1">
+            {battle.winner_id === battle.challenger_id && (
+              <div className="absolute top-4 right-4 bg-yellow-500/20 text-yellow-500 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 z-10">
                 <Trophy className="h-3 w-3" /> Winner
               </div>
             )}
@@ -347,8 +376,8 @@ function BattleDetailPage() {
 
           {/* Opponent Side */}
           <div className="flex-1 w-full max-w-sm md:max-w-none card-surface p-6 rounded-3xl relative overflow-hidden group">
-            {battle.winner_id === battle.opponent.username && (
-              <div className="absolute top-4 right-4 bg-yellow-500/20 text-yellow-500 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1">
+            {battle.winner_id === battle.opponent_id && (
+              <div className="absolute top-4 right-4 bg-yellow-500/20 text-yellow-500 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 z-10">
                 <Trophy className="h-3 w-3" /> Winner
               </div>
             )}
@@ -396,6 +425,28 @@ function BattleDetailPage() {
           </div>
 
         </div>
+
+        {/* Results & Stats */}
+        {battle.status === "ended" && topVoters && topVoters.length > 0 && (
+          <div className="mt-16 max-w-4xl mx-auto card-surface p-6 md:p-8 rounded-3xl text-center">
+            <h2 className="text-2xl font-bold mb-8 flex items-center justify-center gap-2">
+              <UsersIcon className="h-6 w-6 text-primary" /> Top Voters
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+              {topVoters.map((voter: any) => (
+                <Link key={voter.user_id} to="/u/$username" params={{ username: voter.profiles.username }} className="flex flex-col items-center p-4 rounded-xl bg-surface hover:bg-surface-elevated transition-colors border border-border group">
+                  <Avatar url={voter.profiles.avatar_url} fallback={voter.profiles.display_name ?? voter.profiles.username} size="md" className="mb-3 group-hover:scale-110 transition-transform" />
+                  <p className="text-sm font-semibold truncate w-full text-center">{voter.profiles.display_name ?? voter.profiles.username}</p>
+                  <p className="text-xs text-muted-foreground truncate w-full text-center">@{voter.profiles.username}</p>
+                </Link>
+              ))}
+            </div>
+            {topVoters.length === 10 && (
+              <p className="text-sm text-muted-foreground mt-6">Showing the first 10 voters.</p>
+            )}
+          </div>
+        )}
+
       </div>
     </AppShell>
   );

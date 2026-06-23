@@ -1,9 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AppShell } from "@/components/layout/AppShell";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { BattleCard, type BattleCardData } from "@/components/BattleCard";
 import { CreateBattleDialog } from "@/components/CreateBattleDialog";
+import { InfiniteScroll } from "@/components/InfiniteScroll";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
 import { Swords } from "lucide-react";
@@ -18,9 +19,9 @@ function BattlesPage() {
   const navigate = useNavigate();
   const [tab, setTab] = useState<"all" | "live" | "pending" | "ended">("all");
 
-  const { data: battles, isLoading } = useQuery({
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
     queryKey: ["battles", tab],
-    queryFn: async () => {
+    queryFn: async ({ pageParam = 0 }) => {
       let query = supabase.from("battles")
         .select(`
           id, title, status, created_at, ends_at, winner_id, votes_challenger, votes_opponent,
@@ -42,11 +43,15 @@ function BattlesPage() {
         }
       }
 
-      const { data, error } = await query;
+      const { data, error } = await query.range(pageParam * 20, (pageParam + 1) * 20 - 1);
       if (error) throw error;
       return data as unknown as BattleCardData[];
-    }
+    },
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, allPages) => lastPage.length === 20 ? allPages.length : undefined
   });
+
+  const battles = data?.pages.flat() ?? [];
 
   return (
     <AppShell>
@@ -84,15 +89,22 @@ function BattlesPage() {
 
         {isLoading ? (
           <div className="text-center py-20 text-muted-foreground">Loading battles...</div>
-        ) : battles?.length === 0 ? (
+        ) : battles.length === 0 ? (
           <div className="text-center py-20 card-surface">
             <Swords className="h-12 w-12 mx-auto text-muted-foreground opacity-20 mb-4" />
             <p className="text-muted-foreground font-medium">No battles found in this category.</p>
           </div>
         ) : (
-          <div className="grid md:grid-cols-2 gap-6">
-            {battles?.map((b) => <BattleCard key={b.id} battle={b} />)}
-          </div>
+          <>
+            <div className="grid md:grid-cols-2 gap-6">
+              {battles.map((b) => <BattleCard key={b.id} battle={b} />)}
+            </div>
+            <InfiniteScroll 
+              hasMore={!!hasNextPage} 
+              isLoading={isFetchingNextPage} 
+              onLoadMore={() => fetchNextPage()} 
+            />
+          </>
         )}
       </div>
     </AppShell>

@@ -30,12 +30,12 @@ function UploadPage() {
   const [submitting, setSubmitting] = useState(false);
 
   function onAudio(f: File) {
-    if (!['audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/mp3', 'audio/aac', 'audio/ogg'].includes(f.type)) {
-      toast.error("Invalid audio format. Please use MP3, WAV, or OGG.");
+    if (!['audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/mp3', 'audio/aac', 'audio/ogg', 'audio/x-m4a', 'audio/mp4'].includes(f.type)) {
+      toast.error("Invalid audio format. Please use MP3, WAV, OGG, or M4A.");
       return;
     }
-    if (f.size > 52428800) {
-      toast.error("Audio file too large. Max 50MB.");
+    if (f.size > 15728640) {
+      toast.error("Audio file too large. Max 15MB.");
       return;
     }
     setAudio(f);
