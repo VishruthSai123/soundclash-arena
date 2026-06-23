@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useAudioPlayer } from "@/components/AudioPlayerContext";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
@@ -11,12 +12,15 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
+  const { closePlayer } = useAudioPlayer();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    closePlayer();
+    
     // Handle OAuth callback - check for session on mount
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) {

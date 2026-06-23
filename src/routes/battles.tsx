@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AppShell } from "@/components/layout/AppShell";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,6 +15,7 @@ export const Route = createFileRoute("/battles")({
 
 function BattlesPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [tab, setTab] = useState<"all" | "live" | "pending" | "ended">("all");
 
   const { data: battles, isLoading } = useQuery({
@@ -59,13 +60,18 @@ function BattlesPage() {
             <p className="mt-2 text-muted-foreground text-sm">Head-to-head music battles. Vote for the winner.</p>
           </div>
           
-          {user && (
+          {user ? (
             <CreateBattleDialog trigger={
               <button className="h-12 px-6 rounded-full bg-primary text-primary-foreground font-semibold flex items-center gap-2 hover:opacity-90 transition-opacity">
                 <Swords className="h-5 w-5" />
                 Challenge Artist
               </button>
             } />
+          ) : (
+            <button onClick={() => navigate({ to: "/auth" })} className="h-12 px-6 rounded-full bg-primary text-primary-foreground font-semibold flex items-center gap-2 hover:opacity-90 transition-opacity">
+              <Swords className="h-5 w-5" />
+              Challenge Artist
+            </button>
           )}
         </div>
 

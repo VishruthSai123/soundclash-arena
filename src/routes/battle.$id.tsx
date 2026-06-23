@@ -320,9 +320,15 @@ function BattleDetailPage() {
               </div>
               <p className="font-semibold text-lg">{battle.challenger_track?.title}</p>
 
-              {battle.status === "live" && user && !isOpponent && user.id !== battle.challenger_id && (
+              {battle.status === "live" && !isOpponent && user?.id !== battle.challenger_id && (
                 <button 
-                  onClick={() => voteMutation.mutate("challenger")}
+                  onClick={() => {
+                    if (!user) {
+                      navigate({ to: "/auth" });
+                      return;
+                    }
+                    voteMutation.mutate("challenger");
+                  }}
                   disabled={!!myVote || voteMutation.isPending}
                   className={`mt-8 w-full py-4 rounded-xl font-bold text-lg transition-all ${myVote === "challenger" ? "bg-primary text-primary-foreground ring-4 ring-primary/30" : myVote ? "opacity-50 bg-surface-elevated" : "bg-primary text-primary-foreground hover:brightness-110 shadow-lift"}`}
                 >
@@ -371,9 +377,15 @@ function BattleDetailPage() {
               </div>
               <p className="font-semibold text-lg">{battle.opponent_track?.title ?? "—"}</p>
 
-              {battle.status === "live" && user && !isOpponent && user.id !== battle.challenger_id && (
+              {battle.status === "live" && !isOpponent && user?.id !== battle.challenger_id && (
                 <button 
-                  onClick={() => voteMutation.mutate("opponent")}
+                  onClick={() => {
+                    if (!user) {
+                      navigate({ to: "/auth" });
+                      return;
+                    }
+                    voteMutation.mutate("opponent");
+                  }}
                   disabled={!!myVote || voteMutation.isPending}
                   className={`mt-8 w-full py-4 rounded-xl font-bold text-lg transition-all ${myVote === "opponent" ? "bg-accent text-foreground ring-4 ring-accent/30" : myVote ? "opacity-50 bg-surface-elevated" : "bg-accent text-foreground hover:brightness-110 shadow-lift"}`}
                 >

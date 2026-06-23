@@ -1,4 +1,4 @@
-import { createFileRoute, notFound, Link } from "@tanstack/react-router";
+import { createFileRoute, notFound, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
 import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,6 +21,7 @@ export const Route = createFileRoute("/u/$username")({
 
 function ProfilePage() {
   const { username } = Route.useParams();
+  const navigate = useNavigate();
   const [viewerId, setViewerId] = useState<string | null>(null);
   const [isFollowing, setIsFollowing] = useState(false);
   const [tab, setTab] = useState<"released" | "popular" | "reposts" | "about">("released");
@@ -96,7 +97,11 @@ function ProfilePage() {
   }, [viewerId, profile?.id]);
 
   async function toggleFollow() {
-    if (!viewerId || !profile?.id) return;
+    if (!viewerId) {
+      navigate({ to: "/auth" });
+      return;
+    }
+    if (!profile?.id) return;
     if (isFollowing) {
       await supabase.from("follows").delete().eq("follower_id", viewerId).eq("following_id", profile.id);
       setIsFollowing(false);
@@ -162,7 +167,7 @@ function ProfilePage() {
                 <Link to="/settings" className="px-6 py-2.5 rounded-full border border-border text-sm font-bold hover:bg-surface transition-colors">Edit Profile</Link>
                 <Link to="/dashboard" className="px-6 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-bold hover:bg-primary/90 transition-colors">Dashboard</Link>
               </>
-            ) : viewerId && (
+            ) : !isSelf && (
               <button onClick={toggleFollow} className={`px-8 py-3 rounded-full text-sm font-bold tracking-wide transition-colors ${isFollowing ? "border border-muted-foreground text-foreground hover:border-foreground" : "bg-foreground text-background hover:scale-105"}`}>
                 {isFollowing ? "Following" : "Follow"}
               </button>
